@@ -1,0 +1,18 @@
+# Local secrets & credentials (NEVER commit to GitHub)
+config/config.local.php
+.env
+.env.*
+
+# Runtime session files
+storage/sessions/*
+!storage/sessions/.gitkeep
+
+# Unused duplicate folder
+public/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
