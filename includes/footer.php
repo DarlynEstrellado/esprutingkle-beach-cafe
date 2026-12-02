@@ -1,17 +1,76 @@
-    <footer class="footer">
+    <footer class="footer site-footer">
         <div class="container">
-            <strong style="color:#fff;font-family:var(--font-display);font-size:1.1rem;"><?= htmlspecialchars(APP_NAME) ?></strong>
-            <div style="margin:6px 0;"><?= htmlspecialchars(APP_LOCATION) ?> • <?= htmlspecialchars(APP_PHONE) ?> • <?= htmlspecialchars(APP_EMAIL) ?></div>
-            <div style="margin:10px 0;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:0.84rem;">
-                <a href="index.php">Home</a>
-                <a href="walkthrough.php">Walkthrough</a>
-                <a href="spaces.php">Beach Spaces</a>
-                <a href="menu.php">Full Menu</a>
-                <a href="gallery.php">Gallery</a>
-                <a href="reserve.php">Reserve Now</a>
-                <a href="contact.php">Contact</a>
+            <div class="footer-grid">
+                <!-- Col 1: Brand & Tagline -->
+                <div class="footer-brand-col">
+                    <a href="index.php" class="footer-brand">
+                        <div class="brand-mark">E</div>
+                        <div>
+                            <div class="brand-title">Esprutingkle Beach Cafe</div>
+                            <div class="brand-sub">Villavert - Jimenez • Hamtic, Antique</div>
+                        </div>
+                    </a>
+                    <p class="footer-tagline">
+                        Sunset coffee, freshly grilled Filipino feasts, and elevated bamboo nipa lofts along the tranquil coastline of Hamtic, Antique.
+                    </p>
+                    <div class="footer-cta-row">
+                        <a href="reserve.php" class="btn btn-primary btn-sm">Reserve a Spot</a>
+                        <a href="<?= htmlspecialchars(APP_FACEBOOK) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm footer-fb-btn">Facebook Page ↗</a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Explore -->
+                <div class="footer-col">
+                    <h4 class="footer-heading">Explore</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.php">Home</a></li>
+                        <li><a href="walkthrough.php">Virtual Walkthrough</a></li>
+                        <li><a href="spaces.php">Beach Spaces & Lofts</a></li>
+                        <li><a href="menu.php">Full Cafe Menu (22 Boards)</a></li>
+                        <li><a href="gallery.php">Customers & Scenery Gallery</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Guest Services -->
+                <div class="footer-col">
+                    <h4 class="footer-heading">Reservations</h4>
+                    <ul class="footer-links">
+                        <li><a href="reserve.php">Reserve Now & Pre-Order</a></li>
+                        <li><a href="auth.php?tab=login">Verified Gmail Sign In</a></li>
+                        <li><a href="auth.php?tab=register">Create Customer Account</a></li>
+                        <li><a href="customer.php">My Bookings</a></li>
+                        <li><a href="contact.php">Directions & Map</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Contact & Hours Card -->
+                <div class="footer-col">
+                    <h4 class="footer-heading">Visit & Contact</h4>
+                    <div class="footer-contact-card">
+                        <div class="footer-contact-row">
+                            <span class="footer-label">Location</span>
+                            <span><?= htmlspecialchars(APP_LOCATION) ?></span>
+                        </div>
+                        <div class="footer-contact-row">
+                            <span class="footer-label">Open Hours</span>
+                            <span><?= htmlspecialchars(APP_HOURS) ?></span>
+                        </div>
+                        <div class="footer-contact-row">
+                            <span class="footer-label">Hotline</span>
+                            <a href="tel:<?= htmlspecialchars(APP_PHONE) ?>"><?= htmlspecialchars(APP_PHONE) ?></a>
+                        </div>
+                        <div class="footer-contact-row">
+                            <span class="footer-label">Email</span>
+                            <a href="mailto:<?= htmlspecialchars(APP_EMAIL) ?>"><?= htmlspecialchars(APP_EMAIL) ?></a>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div style="font-size:0.8rem;opacity:0.75;">© <?= date('Y') ?> <?= htmlspecialchars(APP_NAME) ?>. All rights reserved.</div>
+
+            <div class="footer-bottom">
+                <span>© <?= date('Y') ?> <?= htmlspecialchars(APP_NAME) ?>. All rights reserved.</span>
+                <span class="footer-bottom-right">Sunset Dining & Beachfront Cafe • Hamtic, Antique</span>
+            </div>
         </div>
     </footer>
 

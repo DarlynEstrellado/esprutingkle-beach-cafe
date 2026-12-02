@@ -1054,14 +1054,126 @@ select.form-control option { background: var(--ivory); color: var(--navy); }
 }
 
 .footer {
-    background: var(--navy);
+    background: linear-gradient(180deg, #1F3440 0%, #15242D 100%);
     border-top: 3px solid var(--gold);
-    padding: 36px 0;
-    text-align: center;
+    padding: 54px 0 26px;
+    text-align: left;
     color: var(--beige);
-    font-size: 0.88rem;
+    font-size: 0.86rem;
 }
+.footer a { transition: color 0.2s ease, transform 0.2s ease; }
 .footer a:hover { color: var(--aqua); }
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(0, 1.25fr);
+    gap: 32px;
+    align-items: start;
+}
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+}
+.footer-tagline {
+    margin: 0 0 18px;
+    color: rgba(239, 228, 211, 0.82);
+    font-size: 0.83rem;
+    line-height: 1.6;
+    max-width: 340px;
+}
+.footer-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.footer-fb-btn {
+    background: rgba(255, 253, 245, 0.08);
+    color: var(--ivory);
+    border-color: rgba(216, 193, 138, 0.45);
+}
+.footer-fb-btn:hover {
+    background: rgba(168, 218, 220, 0.16);
+    border-color: var(--aqua);
+    color: var(--aqua);
+}
+.footer-heading {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+}
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.footer-links a {
+    color: rgba(239, 228, 211, 0.88);
+    font-size: 0.83rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.footer-links a::before {
+    content: '›';
+    color: var(--gold);
+    font-weight: 700;
+}
+.footer-links a:hover {
+    color: var(--aqua);
+    transform: translateX(3px);
+}
+.footer-contact-card {
+    background: rgba(255, 253, 245, 0.06);
+    border: 1px solid rgba(216, 193, 138, 0.35);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.footer-contact-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 0.81rem;
+    color: var(--ivory);
+}
+.footer-contact-row a {
+    color: var(--aqua);
+    font-weight: 600;
+    word-break: break-word;
+}
+.footer-label {
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    font-weight: 700;
+}
+.footer-bottom {
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(216, 193, 138, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: rgba(239, 228, 211, 0.75);
+}
+.footer-bottom-right {
+    color: var(--aqua);
+    font-weight: 500;
+}
 
 /* ---------- Alerts & Status Badges ---------- */
 .alert {
@@ -1564,6 +1676,7 @@ tr:last-child td { border-bottom: none; }
     .hero-grid, .walkthrough-shell, .reservation-grid, .reserve-grid-compact, .contact-grid { grid-template-columns: minmax(0, 1fr); }
     .zones-grid, .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .wt-steps-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -1907,8 +2020,21 @@ tr:last-child td { border-bottom: none; }
     }
     .footer {
         width: 100%;
-        padding: 26px 0;
-        font-size: 0.8rem;
+        padding: 34px 0 22px;
+        font-size: 0.82rem;
+    }
+    .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+    }
+    .footer-tagline {
+        max-width: 100%;
+    }
+    .footer-bottom {
+        margin-top: 24px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
     }
     .modal-box {
         padding: 18px 14px;

@@ -81,11 +81,20 @@ require __DIR__ . '/includes/header.php';
     </section>
 </main>
 
-<footer class="footer">
+<footer class="footer site-footer">
     <div class="container">
-        <strong style="color:#FFFDF5;font-family:var(--font-display);font-size:1.1rem;"><?= htmlspecialchars(APP_NAME) ?></strong>
-        <div style="margin:6px 0;"><?= htmlspecialchars(APP_LOCATION) ?> • <?= htmlspecialchars(APP_PHONE) ?> • <?= htmlspecialchars(APP_EMAIL) ?></div>
-        <div style="font-size:0.8rem;opacity:0.75;">© <?= date('Y') ?> <?= htmlspecialchars(APP_NAME) ?>. All rights reserved.</div>
+        <div class="footer-bottom" style="border-top:none;padding-top:0;margin-top:0;">
+            <div>
+                <strong style="color:#FFFDF5;font-family:var(--font-display);font-size:1.05rem;"><?= htmlspecialchars(APP_NAME) ?></strong>
+                <span style="margin-left:10px;opacity:0.85;"><?= htmlspecialchars(APP_LOCATION) ?> • <?= htmlspecialchars(APP_PHONE) ?></span>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <a href="index.php">Home</a>
+                <a href="menu.php">Menu</a>
+                <a href="reserve.php">Reserve</a>
+                <a href="contact.php">Contact</a>
+            </div>
+        </div>
     </div>
 </footer>
 
