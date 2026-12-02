@@ -27,12 +27,14 @@ $pageTitle = $pageTitle ?? 'Admin Console';
             background: transparent;
             border: none;
             color: var(--beige);
-            font-size: 0.88rem;
-            font-weight: 700;
-            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 6px 11px;
             border-radius: 999px;
             cursor: pointer;
             transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .admin-nav-btn:hover {
             background: rgba(168, 218, 220, 0.14);
@@ -41,20 +43,23 @@ $pageTitle = $pageTitle ?? 'Admin Console';
         .admin-nav-btn.active {
             background: var(--aqua);
             color: var(--navy);
+            font-weight: 600;
         }
         .admin-role-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px 12px;
+            padding: 5px 11px;
             border-radius: 999px;
             background: rgba(216, 193, 138, 0.18);
             border: 1px solid var(--gold);
             color: var(--gold);
-            font-size: 0.76rem;
-            font-weight: 800;
+            font-size: 0.71rem;
+            font-weight: 700;
             letter-spacing: 0.05em;
             text-transform: uppercase;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .album-admin-grid {
             display: grid;

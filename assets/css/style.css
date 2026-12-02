@@ -4,7 +4,7 @@
  * #A8DADC (Coastal Aqua) | #1F3440 (Deep Coastal Navy)
  * ===================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap');
 
 :root {
     /* Core Brand Palette */
@@ -37,8 +37,8 @@
     --radius-lg: 24px;
     --shadow-sm: 0 6px 20px rgba(31, 52, 64, 0.07);
     --shadow-lg: 0 20px 50px rgba(31, 52, 64, 0.14);
-    --font-display: 'Playfair Display', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-sans: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -125,7 +125,7 @@ button, input, select, textarea { font-family: inherit; }
 .btn-sm { padding: 7px 14px; font-size: 0.83rem; }
 .btn-block { width: 100%; }
 
-/* ---------- Navbar (Deep Coastal Navy #1F3440) ---------- */
+/* ---------- Navbar (Deep Coastal Navy #1F3440 — Strictly Single-Line) ---------- */
 .navbar {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -135,62 +135,75 @@ button, input, select, textarea { font-family: inherit; }
     border-bottom: 2px solid var(--gold);
     color: var(--ivory);
 }
+.navbar .container {
+    width: min(1340px, 96vw);
+}
 
 .nav-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    height: 74px;
+    gap: 12px;
+    height: 68px;
+    flex-wrap: nowrap;
 }
 
 .nav-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     color: var(--ivory);
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .brand-mark {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     background: linear-gradient(135deg, var(--gold), var(--beige));
     color: var(--navy);
     display: grid;
     place-items: center;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1.25rem;
+    font-size: 1.15rem;
+    flex-shrink: 0;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
 .brand-title {
     font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 700;
+    font-size: 1.08rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
     line-height: 1.1;
     color: var(--ivory);
+    white-space: nowrap;
 }
 .brand-sub {
-    font-size: 0.72rem;
+    font-size: 0.62rem;
     color: var(--gold);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
+    flex-wrap: nowrap;
 }
 .nav-links a {
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 0.81rem;
+    font-weight: 500;
     color: var(--beige);
     transition: color 0.2s;
-    padding: 6px 2px;
+    padding: 5px 2px;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .nav-links a:hover, .nav-links a.active {
     color: var(--aqua);
@@ -200,7 +213,14 @@ button, input, select, textarea { font-family: inherit; }
 .nav-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+.navbar .btn-sm {
+    padding: 6px 12px;
+    font-size: 0.77rem;
+    white-space: nowrap;
 }
 .navbar .btn-outline {
     background: rgba(255, 253, 245, 0.1);
@@ -215,25 +235,27 @@ button, input, select, textarea { font-family: inherit; }
 .bag-pill {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px 14px;
+    gap: 6px;
+    padding: 6px 11px;
     border-radius: 999px;
     background: rgba(168, 218, 220, 0.18);
     border: 1px solid var(--aqua);
     color: var(--aqua);
-    font-size: 0.84rem;
-    font-weight: 700;
+    font-size: 0.77rem;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .bag-pill:hover { background: var(--aqua); color: var(--navy); }
 .bag-count {
     background: var(--gold);
     color: var(--navy);
-    padding: 1px 7px;
+    padding: 1px 6px;
     border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 800;
+    font-size: 0.71rem;
+    font-weight: 700;
 }
 
 .mobile-menu-btn {
@@ -1401,7 +1423,19 @@ tr:last-child td { border-bottom: none; }
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 68px; left: 0; right: 0;
+        background: var(--navy);
+        flex-direction: column;
+        padding: 16px;
+        gap: 10px;
+        border-bottom: 2px solid var(--gold);
+    }
+    .nav-links.open { display: flex; }
+    .mobile-menu-btn { display: grid; place-items: center; }
     .hero-grid, .walkthrough-shell, .reservation-grid, .reserve-grid-compact, .contact-grid { grid-template-columns: 1fr; }
     .zones-grid, .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1410,17 +1444,6 @@ tr:last-child td { border-bottom: none; }
 }
 
 @media (max-width: 760px) {
-    .nav-links {
-        display: none;
-        position: absolute;
-        top: 74px; left: 0; right: 0;
-        background: var(--navy);
-        flex-direction: column;
-        padding: 18px;
-        border-bottom: 2px solid var(--gold);
-    }
-    .nav-links.open { display: flex; }
-    .mobile-menu-btn { display: grid; place-items: center; }
     .zones-grid, .menu-grid, .form-grid, .reserve-row-2, .reserve-row-3, .avail-grid-compact { grid-template-columns: 1fr; }
     .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wt-steps-rail { grid-template-columns: repeat(2, 1fr); }
