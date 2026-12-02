@@ -81,24 +81,9 @@ require __DIR__ . '/includes/header.php';
     </section>
 </main>
 
-<footer class="footer site-footer">
-    <div class="container">
-        <div class="footer-bottom" style="border-top:none;padding-top:0;margin-top:0;">
-            <div>
-                <strong style="color:#FFFDF5;font-family:var(--font-display);font-size:1.05rem;"><?= htmlspecialchars(APP_NAME) ?></strong>
-                <span style="margin-left:10px;opacity:0.85;"><?= htmlspecialchars(APP_LOCATION) ?> • <?= htmlspecialchars(APP_PHONE) ?></span>
-            </div>
-            <div style="display:flex;gap:14px;flex-wrap:wrap;">
-                <a href="index.php">Home</a>
-                <a href="menu.php">Menu</a>
-                <a href="reserve.php">Reserve</a>
-                <a href="contact.php">Contact</a>
-            </div>
-        </div>
-    </div>
-</footer>
+<?php require __DIR__ . '/includes/footer_bar.php'; ?>
 
 <div class="toast" id="toast"></div>
-<script src="assets/js/customer.js"></script>
+<script src="assets/js/customer.js?v=<?= @filemtime(__DIR__ . '/assets/js/customer.js') ?: time() ?>"></script>
 </body>
 </html>

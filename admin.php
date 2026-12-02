@@ -336,12 +336,7 @@ require __DIR__ . '/includes/admin_header.php';
     </div>
 </div>
 
-<footer class="footer">
-    <div class="container">
-        <strong style="color:#FFFDF5;font-family:var(--font-display);font-size:1.1rem;"><?= htmlspecialchars(APP_NAME) ?> — Admin Console</strong>
-        <div style="margin:6px 0;"><?= htmlspecialchars(APP_LOCATION) ?> • <?= htmlspecialchars(APP_PHONE) ?> • <?= htmlspecialchars(APP_EMAIL) ?></div>
-    </div>
-</footer>
+<?php require __DIR__ . '/includes/footer_bar.php'; ?>
 
 <div class="toast" id="toast"></div>
 <script src="assets/js/admin.js?v=<?= @filemtime(__DIR__ . '/assets/js/admin.js') ?: time() ?>"></script>
