@@ -67,20 +67,34 @@
         const hasGallery = !!document.getElementById('customersGalleryGrid') || !!document.getElementById('sceneryGalleryGrid');
         if (!hasWalkthrough && !hasGallery) return;
 
-        const res = await fetch('api/walkthrough.php');
-        const data = await res.json();
-        if (!data.success) return;
-
-        state.stops = data.stops || [];
-        state.sceneryGallery = data.scenery_gallery || [];
-        state.customerAlbum = data.customer_album || [];
-
-        if (hasWalkthrough) {
+        // Instant hydration from server-rendered stops so Walkthrough never gets stuck on "Loading tour..."
+        if (hasWalkthrough && Array.isArray(window.ESP_WALKTHROUGH_STOPS) && window.ESP_WALKTHROUGH_STOPS.length > 0) {
+            state.stops = window.ESP_WALKTHROUGH_STOPS;
             renderWalkthroughRail();
-            if (state.stops.length > 0) renderStop(0);
+            renderStop(0);
         }
-        if (hasGallery) {
-            renderGallery();
+
+        try {
+            const res = await fetch('api/walkthrough.php');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data.success) return;
+
+            if (Array.isArray(data.stops) && data.stops.length > 0) {
+                state.stops = data.stops;
+                if (hasWalkthrough) {
+                    renderWalkthroughRail();
+                    renderStop(state.activeStopIdx < state.stops.length ? state.activeStopIdx : 0);
+                }
+            }
+            state.sceneryGallery = data.scenery_gallery || [];
+            state.customerAlbum = data.customer_album || [];
+
+            if (hasGallery) {
+                renderGallery();
+            }
+        } catch (err) {
+            // Keep preloaded server-side stops active if API fetch fails transiently
         }
     }
 
@@ -177,6 +191,7 @@
     }
 
     function toggleAutoTour() {
+        if (!state.stops.length) return;
         if (state.autoTimer) {
             stopAutoTour();
             return;
@@ -704,10 +719,12 @@
         renderCart();
 
         document.getElementById('wtPrevBtn')?.addEventListener('click', () => {
+            if (!state.stops.length) return;
             stopAutoTour();
             renderStop((state.activeStopIdx - 1 + state.stops.length) % state.stops.length);
         });
         document.getElementById('wtNextBtn')?.addEventListener('click', () => {
+            if (!state.stops.length) return;
             stopAutoTour();
             renderStop((state.activeStopIdx + 1) % state.stops.length);
         });
