@@ -20,35 +20,35 @@ require __DIR__ . '/includes/header.php';
         <div class="contact-grid">
             <div>
                 <div class="contact-item">
-                    <div class="contact-icon">📍</div>
+                    <div class="contact-icon"></div>
                     <div>
                         <strong>Location</strong>
                         <div style="color:var(--text-muted);"><?= htmlspecialchars(APP_LOCATION) ?></div>
                     </div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">🕒</div>
+                    <div class="contact-icon"></div>
                     <div>
                         <strong>Opening Hours</strong>
                         <div style="color:var(--text-muted);"><?= htmlspecialchars(APP_HOURS) ?></div>
                     </div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">📞</div>
+                    <div class="contact-icon"></div>
                     <div>
                         <strong>Phone / Reservations Hotline</strong>
                         <div><a href="tel:<?= htmlspecialchars(APP_PHONE) ?>" style="color:var(--sunset);font-weight:700;"><?= htmlspecialchars(APP_PHONE) ?></a></div>
                     </div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">✉️</div>
+                    <div class="contact-icon"></div>
                     <div>
                         <strong>Official Email</strong>
                         <div><a href="mailto:<?= htmlspecialchars(APP_EMAIL) ?>" style="color:var(--sunset);font-weight:700;"><?= htmlspecialchars(APP_EMAIL) ?></a></div>
                     </div>
                 </div>
                 <div class="contact-item">
-                    <div class="contact-icon">🌐</div>
+                    <div class="contact-icon"></div>
                     <div>
                         <strong>Facebook Page</strong>
                         <div>
@@ -63,7 +63,7 @@ require __DIR__ . '/includes/header.php';
             <div>
                 <iframe
                     class="map-frame"
-                    title="Esprutingkle Beach Cafe Map — Villavert-Jimenez, Hamtic, Antique"
+                    title="Esprutingkle Beach Cafe Map  Villavert-Jimenez, Hamtic, Antique"
                     loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"
                     src="https://maps.google.com/maps?q=Villavert-Jimenez,%20Hamtic,%20Antique,%20Philippines&t=&z=14&ie=UTF8&iwloc=&output=embed">
