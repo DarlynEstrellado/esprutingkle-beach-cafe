@@ -72,7 +72,7 @@ require __DIR__ . '/includes/admin_header.php';
                         <th>Reference & Status</th>
                         <th>Customer (Verified Gmail)</th>
                         <th>Date, Slot & Zone</th>
-                        <th>Pre-Orders & Total</th>
+                        <th>Receipt</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -215,6 +215,18 @@ require __DIR__ . '/includes/admin_header.php';
         </div>
     </section>
 </main>
+
+<!-- Official Reservation Receipt Modal -->
+<div class="modal-backdrop" id="receiptModal">
+    <div class="modal-box receipt-modal-box">
+        <button type="button" class="modal-close" data-close-modal="receiptModal">✕</button>
+        <div id="receiptModalBody"></div>
+        <div class="receipt-modal-footer">
+            <button type="button" class="btn btn-outline btn-sm" id="receiptPrintBtn">🖨 Print / PDF</button>
+            <button type="button" class="btn btn-primary btn-sm" id="receiptDownloadBtn">⬇ Download Receipt</button>
+        </div>
+    </div>
+</div>
 
 <!-- Reservation Status Modal -->
 <div class="modal-backdrop" id="statusModal">
