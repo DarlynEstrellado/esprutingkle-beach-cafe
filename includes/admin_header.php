@@ -129,7 +129,6 @@ $pageTitle = $pageTitle ?? 'Admin Console';
 
             <div class="nav-actions">
                 <span class="admin-role-pill">Admin</span>
-                <a href="index.php" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" title="Open Customer Site in New Tab">Customer Site ↗</a>
                 <button type="button" class="btn btn-primary btn-sm" id="adminLogoutBtn">Logout</button>
                 <button type="button" class="mobile-menu-btn" id="adminMobileMenuBtn" aria-label="Admin Menu">☰</button>
             </div>
