@@ -1605,6 +1605,100 @@ tr:last-child td { border-bottom: none; }
     white-space: nowrap;
 }
 
+/* ---------- Admin Responsive Menu Manager Cards ---------- */
+.admin-menu-actions-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.admin-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+.admin-menu-card {
+    background: var(--ivory);
+    border: 1.5px solid rgba(216, 193, 138, 0.78);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+}
+.admin-menu-card-top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    min-width: 0;
+}
+.admin-menu-thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1.5px solid var(--gold);
+    flex-shrink: 0;
+}
+.admin-menu-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.admin-menu-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+.admin-menu-title-row h4 {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.25;
+    color: var(--navy);
+    word-break: break-word;
+}
+.admin-menu-title-row .price-tag {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.admin-menu-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+}
+.admin-menu-meta .chip {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+}
+.admin-menu-meta .status-badge {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+}
+.admin-menu-desc {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    flex: 1;
+}
+.admin-menu-card-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 7px;
+    padding-top: 10px;
+    border-top: 1px solid var(--beige);
+}
+.admin-menu-card-actions .btn {
+    width: 100%;
+    padding: 7px 6px;
+    font-size: 0.75rem;
+}
+
 .desktop-auth-actions {
     display: flex;
     align-items: center;
@@ -1674,7 +1768,7 @@ tr:last-child td { border-bottom: none; }
     }
     .mobile-menu-btn { display: inline-flex !important; }
     .hero-grid, .walkthrough-shell, .reservation-grid, .reserve-grid-compact, .contact-grid { grid-template-columns: minmax(0, 1fr); }
-    .zones-grid, .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .zones-grid, .menu-grid, .admin-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .wt-steps-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1910,8 +2004,17 @@ tr:last-child td { border-bottom: none; }
     }
 
     /* Grids & Forms (Strict minmax(0, 1fr) so nothing ever stretches past phone width) */
-    .zones-grid, .menu-grid, .form-grid, .reserve-row-2, .reserve-row-3, .avail-grid-compact, .booking-card-grid {
+    .zones-grid, .menu-grid, .admin-menu-grid, .form-grid, .reserve-row-2, .reserve-row-3, .avail-grid-compact, .booking-card-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+    .admin-menu-actions-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 8px;
+    }
+    .admin-menu-actions-row .btn {
+        width: 100%;
     }
     .card-panel, .walkthrough-panel, .walkthrough-stage {
         min-width: 0;

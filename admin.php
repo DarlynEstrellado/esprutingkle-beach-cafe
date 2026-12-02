@@ -84,33 +84,19 @@ require __DIR__ . '/includes/admin_header.php';
     <!-- Panel 2: Menu Manager (Add New Menus + Dish Photos + New Categories) -->
     <section class="admin-tab-panel" id="panel-menu" style="display:none;">
         <div class="menu-toolbar">
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;flex:1 1 auto;">
                 <select id="menuFilterCategory" class="form-control" style="min-width:220px;">
                     <option value="all">All Menu Categories</option>
                 </select>
                 <input type="search" id="menuFilterSearch" class="search-input" placeholder="Search menu items...">
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline" id="openAddCategoryModalBtn">+ Add New Category</button>
-                <button type="button" class="btn btn-primary" id="openAddMenuModalBtn">+ Add New Menu Item</button>
+            <div class="admin-menu-actions-row">
+                <button type="button" class="btn btn-outline btn-sm" id="openAddCategoryModalBtn">+ New Category</button>
+                <button type="button" class="btn btn-primary btn-sm" id="openAddMenuModalBtn">+ New Menu Item</button>
             </div>
         </div>
 
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Dish / Drink</th>
-                        <th>Category</th>
-                        <th>Serving</th>
-                        <th>Price</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="adminMenuBody"></tbody>
-            </table>
-        </div>
+        <div class="admin-menu-grid" id="adminMenuBody"></div>
     </section>
 
     <!-- Panel 3: Photo Albums Manager (CUSTOMERS_ALBUM & SCENERY Uploader) -->
@@ -346,6 +332,6 @@ require __DIR__ . '/includes/admin_header.php';
 </footer>
 
 <div class="toast" id="toast"></div>
-<script src="assets/js/admin.js"></script>
+<script src="assets/js/admin.js?v=<?= @filemtime(__DIR__ . '/assets/js/admin.js') ?: time() ?>"></script>
 </body>
 </html>

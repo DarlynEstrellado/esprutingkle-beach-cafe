@@ -46,6 +46,12 @@
             document.getElementById('adminSectionSub').textContent = meta[1];
         }
         document.getElementById('adminNavLinks')?.classList.remove('open');
+        const mBtn = document.getElementById('adminMobileMenuBtn');
+        if (mBtn) {
+            mBtn.setAttribute('aria-expanded', 'false');
+            const icon = mBtn.querySelector('.menu-btn-icon');
+            if (icon) icon.textContent = '☰';
+        }
     }
 
     // ---------- Dashboard KPIs ----------
@@ -179,37 +185,40 @@
             return true;
         });
 
-        const tbody = document.getElementById('adminMenuBody');
-        tbody.innerHTML = rows.map(it => `
-            <tr>
-                <td>
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <img src="${escapeHtml(it.image_path)}" alt="" style="width:52px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--gold);">
-                        <div>
-                            <strong>${escapeHtml(it.name)}</strong> ${it.is_bestseller ? '<span style="color:var(--sand);">★</span>' : ''}<br>
-                            <span style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(it.description || '')}</span>
+        const grid = document.getElementById('adminMenuBody');
+        if (rows.length === 0) {
+            grid.innerHTML = `<div class="card-panel" style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:28px;">No menu items match your filter.</div>`;
+            return;
+        }
+
+        grid.innerHTML = rows.map(it => `
+            <article class="admin-menu-card">
+                <div class="admin-menu-card-top">
+                    <img src="${escapeHtml(it.image_path)}" alt="${escapeHtml(it.name)}" class="admin-menu-thumb" loading="lazy">
+                    <div class="admin-menu-info">
+                        <div class="admin-menu-title-row">
+                            <h4>${escapeHtml(it.name)} ${it.is_bestseller ? '<span style="color:var(--sunset);">★</span>' : ''}</h4>
+                            <span class="price-tag">${peso(it.price)}</span>
+                        </div>
+                        <div class="admin-menu-meta">
+                            <span class="chip">${escapeHtml(it.category_name)}</span>
+                            <span class="chip">${escapeHtml(it.serving_size || 'Solo')}</span>
+                            <span class="status-badge ${it.is_available ? 'status-confirmed' : 'status-cancelled'}">
+                                ${it.is_available ? 'Available' : 'Sold Out'}
+                            </span>
                         </div>
                     </div>
-                </td>
-                <td>${escapeHtml(it.category_name)}</td>
-                <td>${escapeHtml(it.serving_size || 'Solo')}</td>
-                <td><strong style="color:var(--navy);">${peso(it.price)}</strong></td>
-                <td>
-                    <span class="status-badge ${it.is_available ? 'status-confirmed' : 'status-cancelled'}">
-                        ${it.is_available ? 'Available' : 'Sold Out'}
-                    </span>
-                </td>
-                <td>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-outline btn-sm" data-edit-item="${it.id}">Edit</button>
-                        <button type="button" class="btn btn-outline btn-sm" data-toggle-item="${it.id}">${it.is_available ? 'Sold Out' : 'Restock'}</button>
-                        <button type="button" class="btn btn-danger btn-sm" data-del-item="${it.id}">Delete</button>
-                    </div>
-                </td>
-            </tr>
+                </div>
+                ${it.description ? `<p class="admin-menu-desc">${escapeHtml(it.description)}</p>` : ''}
+                <div class="admin-menu-card-actions">
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-item="${it.id}">Edit</button>
+                    <button type="button" class="btn btn-lagoon btn-sm" data-toggle-item="${it.id}">${it.is_available ? 'Mark Sold Out' : 'Restock'}</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-item="${it.id}">Delete</button>
+                </div>
+            </article>
         `).join('');
 
-        tbody.querySelectorAll('[data-edit-item]').forEach(btn => {
+        grid.querySelectorAll('[data-edit-item]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const it = allMenuItems.find(x => x.id === Number(btn.dataset.editItem));
                 if (!it) return;
@@ -235,7 +244,7 @@
             });
         });
 
-        tbody.querySelectorAll('[data-toggle-item]').forEach(btn => {
+        grid.querySelectorAll('[data-toggle-item]').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const res = await fetch('api/menu.php?action=toggle_item', {
                     method: 'POST',
@@ -249,7 +258,7 @@
             });
         });
 
-        tbody.querySelectorAll('[data-del-item]').forEach(btn => {
+        grid.querySelectorAll('[data-del-item]').forEach(btn => {
             btn.addEventListener('click', async () => {
                 if (!confirm('Permanently delete this menu item?')) return;
                 const res = await fetch('api/menu.php?action=delete_item', {
