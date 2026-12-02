@@ -19,12 +19,16 @@ if (!defined('APP_NAME')) {
     define('APP_FACEBOOK', 'https://www.facebook.com/profile.php?id=100092567320759');
     define('APP_HOURS', 'Daily: 7:00 AM – 10:00 PM');
 
+    // Support single MYSQL_URL connection string (e.g., Railway ${{MySQL.MYSQL_URL}})
+    $mysqlUrl = getenv('MYSQL_URL') ?: (getenv('DATABASE_URL') ?: '');
+    $parsedUrl = $mysqlUrl ? parse_url($mysqlUrl) : [];
+
     // MySQL / MariaDB Database Settings (supports Railway/Render env vars or XAMPP defaults)
-    if (!defined('DB_HOST')) define('DB_HOST', getenv('ESP_DB_HOST') ?: (getenv('MYSQLHOST') ?: '127.0.0.1'));
-    if (!defined('DB_PORT')) define('DB_PORT', getenv('ESP_DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306'));
-    if (!defined('DB_NAME')) define('DB_NAME', getenv('ESP_DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'esprutingkle_cafe'));
-    if (!defined('DB_USER')) define('DB_USER', getenv('ESP_DB_USER') ?: (getenv('MYSQLUSER') ?: 'root'));
-    if (!defined('DB_PASS')) define('DB_PASS', getenv('ESP_DB_PASS') !== false ? getenv('ESP_DB_PASS') : (getenv('MYSQLPASSWORD') ?: ''));
+    if (!defined('DB_HOST')) define('DB_HOST', getenv('ESP_DB_HOST') ?: (getenv('MYSQLHOST') ?: ($parsedUrl['host'] ?? '127.0.0.1')));
+    if (!defined('DB_PORT')) define('DB_PORT', getenv('ESP_DB_PORT') ?: (getenv('MYSQLPORT') ?: (isset($parsedUrl['port']) ? (string)$parsedUrl['port'] : '3306')));
+    if (!defined('DB_NAME')) define('DB_NAME', getenv('ESP_DB_NAME') ?: (getenv('MYSQLDATABASE') ?: (isset($parsedUrl['path']) ? ltrim($parsedUrl['path'], '/') : 'esprutingkle_cafe')));
+    if (!defined('DB_USER')) define('DB_USER', getenv('ESP_DB_USER') ?: (getenv('MYSQLUSER') ?: ($parsedUrl['user'] ?? 'root')));
+    if (!defined('DB_PASS')) define('DB_PASS', getenv('ESP_DB_PASS') !== false ? getenv('ESP_DB_PASS') : (getenv('MYSQLPASSWORD') !== false ? getenv('MYSQLPASSWORD') : ($parsedUrl['pass'] ?? '')));
     if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 
     // Gmail SMTP Settings (override in config/config.local.php or via host Environment Variables)
