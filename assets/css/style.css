@@ -1435,15 +1435,21 @@ tr:last-child td { border-bottom: none; }
 .reserve-picker-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    max-height: 148px;
+    gap: 8px;
+    max-height: 210px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding-right: 2px;
 }
+.reserve-picker-list > *,
+.cart-items > * {
+    flex-shrink: 0;
+}
 .reserve-cart-compact {
-    max-height: 105px;
+    max-height: 150px;
     margin: 4px 0 10px;
     gap: 6px;
+    -webkit-overflow-scrolling: touch;
 }
 .reserve-cart-compact .cart-row {
     padding: 6px 10px;
@@ -1879,7 +1885,7 @@ tr:last-child td { border-bottom: none; }
         white-space: normal;
     }
     .reserve-picker-list {
-        max-height: 175px;
+        max-height: 250px;
     }
     .reserve-sum-total {
         flex-direction: column;
