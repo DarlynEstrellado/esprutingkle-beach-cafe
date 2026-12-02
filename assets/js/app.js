@@ -427,15 +427,15 @@
         list.innerHTML = filtered.slice(0, 40).map(it => {
             const inCart = state.cart.find(c => c.id === it.id);
             return `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:var(--beige);border-radius:10px;font-size:0.82rem;">
-                    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:var(--beige);border-radius:10px;font-size:0.82rem;width:100%;max-width:100%;min-width:0;overflow:hidden;">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;overflow:hidden;">
                         <img src="${escapeHtml(it.image_path)}" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:7px;flex-shrink:0;">
-                        <div style="min-width:0;">
+                        <div style="min-width:0;flex:1 1 auto;overflow:hidden;">
                             <div style="font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
-                            <div style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(it.category_name)} • <strong>${peso(it.price)}</strong></div>
+                            <div style="font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.category_name)} • <strong>${peso(it.price)}</strong></div>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-sm ${inCart ? 'btn-lagoon' : 'btn-primary'}" style="padding:5px 10px;font-size:0.75rem;" data-res-add="${it.id}">
+                    <button type="button" class="btn btn-sm ${inCart ? 'btn-lagoon' : 'btn-primary'}" style="padding:5px 10px;font-size:0.74rem;flex-shrink:0;white-space:nowrap;" data-res-add="${it.id}">
                         ${inCart ? `Added (${inCart.quantity}) +` : '+ Add'}
                     </button>
                 </div>

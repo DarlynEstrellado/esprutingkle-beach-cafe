@@ -585,11 +585,14 @@ button, input, select, textarea { font-family: inherit; }
 
 .wt-steps-rail {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 10px;
     margin-top: 20px;
 }
 .wt-step-btn {
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
     background: var(--beige);
     border: 1.5px solid rgba(31, 52, 64, 0.14);
     border-radius: var(--radius-sm);
@@ -929,6 +932,9 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .form-control {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: var(--ivory);
     border: 1.5px solid rgba(31, 52, 64, 0.2);
     color: var(--navy);
@@ -937,6 +943,7 @@ button, input, select, textarea { font-family: inherit; }
     font-size: 0.93rem;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
+    text-overflow: ellipsis;
 }
 .form-control:focus {
     border-color: var(--navy);
@@ -1321,7 +1328,7 @@ tr:last-child td { border-bottom: none; }
 }
 .reserve-grid-compact {
     display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     gap: 18px;
     align-items: stretch;
 }
@@ -1330,6 +1337,37 @@ tr:last-child td { border-bottom: none; }
     border-radius: 18px;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+.reserve-card form,
+.reserve-card .form-group,
+.reserve-picker-box,
+.reserve-picker-list,
+.reserve-cart-compact,
+.reserve-summary-box,
+.avail-grid-compact,
+.avail-row {
+    min-width: 0;
+    max-width: 100%;
+}
+.reserve-sum-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 0.8rem;
+    margin-bottom: 4px;
+    color: var(--beige);
+}
+.reserve-sum-row span {
+    min-width: 0;
+    word-break: break-word;
+}
+.reserve-sum-row strong {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 .reserve-card-title {
     display: flex;
@@ -1504,10 +1542,10 @@ tr:last-child td { border-bottom: none; }
         border-top: 1px solid rgba(239, 228, 211, 0.22);
     }
     .mobile-menu-btn { display: inline-flex !important; }
-    .hero-grid, .walkthrough-shell, .reservation-grid, .reserve-grid-compact, .contact-grid { grid-template-columns: 1fr; }
+    .hero-grid, .walkthrough-shell, .reservation-grid, .reserve-grid-compact, .contact-grid { grid-template-columns: minmax(0, 1fr); }
     .zones-grid, .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wt-steps-rail { grid-template-columns: repeat(4, 1fr); }
+    .wt-steps-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -1739,9 +1777,47 @@ tr:last-child td { border-bottom: none; }
         padding: 16px;
     }
 
-    /* Grids & Forms */
+    /* Grids & Forms (Strict minmax(0, 1fr) so nothing ever stretches past phone width) */
     .zones-grid, .menu-grid, .form-grid, .reserve-row-2, .reserve-row-3, .avail-grid-compact, .booking-card-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .card-panel, .walkthrough-panel, .walkthrough-stage {
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+    }
+    .reserve-card {
+        padding: 14px 13px;
+    }
+    .avail-grid-compact .avail-row {
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+    .avail-grid-compact .avail-row > div {
+        min-width: 0;
+        overflow: hidden;
+    }
+    .reserve-cart-compact .cart-row {
+        width: 100%;
+        min-width: 0;
+    }
+    .reserve-cart-compact .cart-row > div:first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+        word-break: break-word;
+    }
+    .reserve-picker-box {
+        padding: 8px;
+        width: 100%;
+    }
+    .reserve-summary-box {
+        padding: 12px;
+        width: 100%;
+    }
+    .wt-steps-rail {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        width: 100%;
     }
     .search-input {
         min-width: 0;
@@ -1778,10 +1854,6 @@ tr:last-child td { border-bottom: none; }
     .gallery-item {
         height: auto;
         aspect-ratio: 4 / 3;
-    }
-    .wt-steps-rail {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 7px;
     }
     .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
