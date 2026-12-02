@@ -60,16 +60,6 @@
         switchView('register');
     }
 
-    // Demo quick-fill buttons
-    document.getElementById('fillCustomerDemo')?.addEventListener('click', () => {
-        document.getElementById('loginEmail').value = 'guest.antique@gmail.com';
-        document.getElementById('loginPassword').value = 'Guest@1234';
-    });
-    document.getElementById('fillAdminDemo')?.addEventListener('click', () => {
-        document.getElementById('loginEmail').value = 'esprutingkle.admin@gmail.com';
-        document.getElementById('loginPassword').value = 'Admin@1234';
-    });
-
     // Login submit
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();

@@ -46,14 +46,6 @@ if ($user && (int)$user['is_verified'] === 1) {
                 </button>
             </div>
             <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign In with Gmail</button>
-
-            <div style="margin-top:18px;padding:12px 14px;background:var(--beige);border:1px solid var(--gold);border-radius:12px;font-size:0.8rem;color:var(--text-muted);">
-                <strong style="color:var(--navy);display:block;margin-bottom:6px;">Quick Demo Credentials (Verified):</strong>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-sm btn-outline" id="fillCustomerDemo">Fill Customer Demo</button>
-                    <button type="button" class="btn btn-sm btn-outline" id="fillAdminDemo">Fill Cafe Admin Demo</button>
-                </div>
-            </div>
         </form>
 
         <!-- Register Form -->
@@ -137,6 +129,6 @@ if ($user && (int)$user['is_verified'] === 1) {
         </div>
     </div>
 
-    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/auth.js?v=<?= @filemtime(__DIR__ . '/assets/js/auth.js') ?: time() ?>"></script>
 </body>
 </html>
