@@ -93,23 +93,23 @@ switch ($action) {
 
         $mailResult = Mailer::sendOtp($email, $fullName, $otp, 'Gmail Verification');
 
-        if (SMTP_ENABLED && $mailResult['status'] === 'failed') {
+        if (LIVE_MAIL_ENABLED && $mailResult['status'] === 'failed') {
             json_response([
                 'success' => false,
-                'error'   => 'Could not send Gmail verification email via SMTP. Check SMTP_USERNAME & your 16-char Google App Password in config/config.php. (' . $mailResult['error'] . ')',
+                'error'   => 'Could not send Gmail verification code: ' . $mailResult['error'],
             ], 500);
         }
 
         $payload = [
             'success'          => true,
-            'message'          => "A 6-digit verification code has been sent to $email.",
+            'message'          => "A 6-digit verification code has been sent to $email. Please check your Gmail inbox (and Spam folder).",
             'email'            => $email,
             'expires_minutes'  => OTP_EXPIRY_MINUTES,
             'delivery_mode'    => $mailResult['mode'],
         ];
-        if (!SMTP_ENABLED && DEV_MAIL_PREVIEW) {
+        if (!LIVE_MAIL_ENABLED && DEV_MAIL_PREVIEW) {
             $payload['dev_otp_preview'] = $otp;
-            $payload['dev_notice'] = 'Local Preview Mode: SMTP is not configured yet, so your 6-digit Gmail OTP is shown here for immediate testing.';
+            $payload['dev_notice'] = 'Preview Mode: No live Gmail bridge/SMTP configured yet, so your 6-digit code is shown here.';
         }
         json_response($payload, 201);
         break;
@@ -197,12 +197,15 @@ switch ($action) {
             ->execute([$otp, $expiresAt, $user['id']]);
 
         $mailResult = Mailer::sendOtp($email, $user['full_name'], $otp, 'Gmail Verification');
+        if (LIVE_MAIL_ENABLED && $mailResult['status'] === 'failed') {
+            json_response(['success' => false, 'error' => 'Could not resend Gmail code: ' . $mailResult['error']], 500);
+        }
         $payload = [
             'success'       => true,
             'message'       => "A fresh 6-digit code has been sent to $email.",
             'delivery_mode' => $mailResult['mode'],
         ];
-        if (!SMTP_ENABLED && DEV_MAIL_PREVIEW) {
+        if (!LIVE_MAIL_ENABLED && DEV_MAIL_PREVIEW) {
             $payload['dev_otp_preview'] = $otp;
         }
         json_response($payload);
@@ -273,12 +276,15 @@ switch ($action) {
         $pdo->prepare('UPDATE users SET reset_code = ?, reset_expires_at = ? WHERE id = ?')
             ->execute([$otp, $expiresAt, $user['id']]);
 
-        Mailer::sendOtp($email, $user['full_name'], $otp, 'Password Reset');
+        $mailResult = Mailer::sendOtp($email, $user['full_name'], $otp, 'Password Reset');
+        if (LIVE_MAIL_ENABLED && $mailResult['status'] === 'failed') {
+            json_response(['success' => false, 'error' => 'Could not send reset email: ' . $mailResult['error']], 500);
+        }
         $payload = [
             'success' => true,
             'message' => "Password reset code sent to $email.",
         ];
-        if (!SMTP_ENABLED && DEV_MAIL_PREVIEW) {
+        if (!LIVE_MAIL_ENABLED && DEV_MAIL_PREVIEW) {
             $payload['dev_otp_preview'] = $otp;
         }
         json_response($payload);

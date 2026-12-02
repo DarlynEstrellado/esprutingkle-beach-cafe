@@ -31,7 +31,12 @@ if (!defined('APP_NAME')) {
     if (!defined('DB_PASS')) define('DB_PASS', getenv('ESP_DB_PASS') !== false ? getenv('ESP_DB_PASS') : (getenv('MYSQLPASSWORD') !== false ? getenv('MYSQLPASSWORD') : ($parsedUrl['pass'] ?? '')));
     if (!defined('DB_CHARSET')) define('DB_CHARSET', 'utf8mb4');
 
-    // Gmail SMTP Settings (override in config/config.local.php or via host Environment Variables)
+    // Gmail Delivery Option 1 (Recommended for Railway/Cloud — uses HTTPS port 443, never blocked!)
+    // Deploy a 12-line Google Apps Script Web App from your Gmail and set ESP_GMAIL_WEBHOOK_URL in Railway Variables.
+    if (!defined('GMAIL_WEBHOOK_URL')) define('GMAIL_WEBHOOK_URL', getenv('ESP_GMAIL_WEBHOOK_URL') ?: '');
+    if (!defined('GMAIL_WEBHOOK_SECRET')) define('GMAIL_WEBHOOK_SECRET', getenv('ESP_GMAIL_WEBHOOK_SECRET') ?: 'esprutingkle-otp-2026');
+
+    // Gmail Delivery Option 2 (Direct Gmail SMTP — works on XAMPP localhost & VPS; blocked on Railway Trial)
     if (!defined('SMTP_ENABLED')) define('SMTP_ENABLED', filter_var(getenv('ESP_SMTP_ENABLED') ?: 'false', FILTER_VALIDATE_BOOLEAN));
     if (!defined('SMTP_HOST')) define('SMTP_HOST', getenv('ESP_SMTP_HOST') ?: 'smtp.gmail.com');
     if (!defined('SMTP_PORT')) define('SMTP_PORT', (int)(getenv('ESP_SMTP_PORT') ?: 587));
@@ -40,8 +45,11 @@ if (!defined('APP_NAME')) {
     if (!defined('SMTP_FROM_EMAIL')) define('SMTP_FROM_EMAIL', getenv('ESP_SMTP_FROM') ?: 'esprutingkle@yahoo.com.ph');
     if (!defined('SMTP_FROM_NAME')) define('SMTP_FROM_NAME', 'Esprutingkle Beach Cafe');
 
-    // Dev Mode: reveals OTP preview when SMTP_ENABLED is false
-    if (!defined('DEV_MAIL_PREVIEW')) define('DEV_MAIL_PREVIEW', !SMTP_ENABLED);
+    // Live email is active whenever either Gmail HTTPS Webhook OR SMTP is enabled
+    if (!defined('LIVE_MAIL_ENABLED')) define('LIVE_MAIL_ENABLED', (GMAIL_WEBHOOK_URL !== '') || (SMTP_ENABLED && SMTP_USERNAME !== '' && SMTP_PASSWORD !== ''));
+
+    // Dev Mode: reveals on-screen OTP preview only when no live email method is configured
+    if (!defined('DEV_MAIL_PREVIEW')) define('DEV_MAIL_PREVIEW', !LIVE_MAIL_ENABLED);
 
     // Security & Session Settings
     if (!defined('OTP_EXPIRY_MINUTES')) define('OTP_EXPIRY_MINUTES', 15);
