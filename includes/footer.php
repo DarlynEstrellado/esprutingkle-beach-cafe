@@ -44,7 +44,7 @@
                 </div>
 
                 <!-- Col 4: Contact & Hours Card -->
-                <div class="footer-col">
+                <div class="footer-col footer-contact-col">
                     <h4 class="footer-heading">Visit & Contact</h4>
                     <div class="footer-contact-card">
                         <div class="footer-contact-row">
