@@ -157,3 +157,19 @@ CREATE TABLE IF NOT EXISTS `email_logs` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX `idx_email_recipient` (`recipient_email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 9. In-App Notifications (Admin & Customer Bell Alerts)
+CREATE TABLE IF NOT EXISTS `notifications` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT UNSIGNED DEFAULT NULL,
+    `target_role` ENUM('admin', 'customer') NOT NULL DEFAULT 'customer',
+    `title` VARCHAR(160) NOT NULL,
+    `message` VARCHAR(360) NOT NULL,
+    `type` ENUM('booking', 'status', 'cancel', 'system') NOT NULL DEFAULT 'booking',
+    `reference_code` VARCHAR(40) DEFAULT NULL,
+    `link_url` VARCHAR(160) DEFAULT NULL,
+    `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_notif_role_read` (`target_role`, `is_read`),
+    INDEX `idx_notif_user_read` (`user_id`, `is_read`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/mailer.php';
+require_once __DIR__ . '/../includes/notifications.php';
 
 $action = $_GET['action'] ?? ($_POST['action'] ?? 'zones');
 $input = get_json_input();
@@ -289,6 +290,28 @@ switch ($action) {
         $consumableFee = (float)$zone['consumable_fee'];
         $totalAmountDue = max($consumableFee, $preorderTotal);
 
+        // Push live in-app notifications to BOTH Admin and Customer
+        push_notification(
+            $pdo,
+            'admin',
+            null,
+            'New Reservation • ' . $refCode,
+            sprintf('%s booked %s (%d pax) for %s, %s. Est. Total: ₱%s', $user['full_name'], $zone['name'], $guests, $date, $timeSlot, number_format($totalAmountDue, 2)),
+            'booking',
+            $refCode,
+            'admin.php'
+        );
+        push_notification(
+            $pdo,
+            'customer',
+            (int)$user['id'],
+            'Reservation Submitted • ' . $refCode,
+            sprintf('Your booking for %s on %s (%s) is pending cafe confirmation.', $zone['name'], $date, $timeSlot),
+            'booking',
+            $refCode,
+            'customer.php'
+        );
+
         Mailer::sendReservationNotice($user['email'], $user['full_name'], $refCode, 'pending', [
             'zone_name'        => $zone['name'],
             'reservation_date' => $date,
@@ -356,6 +379,27 @@ switch ($action) {
         $reason = trim((string)($input['reason'] ?? 'Cancelled by customer'));
         $pdo->prepare("UPDATE reservations SET status = 'cancelled', admin_notes = ? WHERE id = ?")
             ->execute([$reason, $resId]);
+
+        push_notification(
+            $pdo,
+            'admin',
+            null,
+            'Reservation Cancelled • ' . $res['reference_code'],
+            sprintf('%s cancelled %s on %s (%s).', $res['full_name'], $res['zone_name'], $res['reservation_date'], $res['time_slot']),
+            'cancel',
+            $res['reference_code'],
+            'admin.php'
+        );
+        push_notification(
+            $pdo,
+            'customer',
+            (int)$res['user_id'],
+            'Booking Cancelled • ' . $res['reference_code'],
+            sprintf('Your reservation for %s on %s has been cancelled.', $res['zone_name'], $res['reservation_date']),
+            'cancel',
+            $res['reference_code'],
+            'customer.php'
+        );
 
         Mailer::sendReservationNotice($res['email'], $res['full_name'], $res['reference_code'], 'cancelled', [
             'zone_name'        => $res['zone_name'],
@@ -433,15 +477,42 @@ switch ($action) {
             json_response(['success' => false, 'error' => 'Reservation not found.'], 404);
         }
 
+        $finalAdminNotes = $adminNotes !== '' ? $adminNotes : $res['admin_notes'];
         $pdo->prepare('UPDATE reservations SET status = ?, admin_notes = ? WHERE id = ?')
-            ->execute([$status, $adminNotes !== '' ? $adminNotes : $res['admin_notes'], $resId]);
+            ->execute([$status, $finalAdminNotes, $resId]);
+
+        $statusTitles = [
+            'pending'    => 'Reservation Set to Pending',
+            'confirmed'  => 'Reservation Confirmed!',
+            'checked_in' => 'Welcome! Checked-In at Cafe',
+            'completed'  => 'Thank You for Visiting!',
+            'cancelled'  => 'Reservation Cancelled',
+        ];
+        $notifTitle = ($statusTitles[$status] ?? 'Reservation Updated') . ' • ' . $res['reference_code'];
+        $notifMsg = sprintf(
+            '%s on %s (%s).%s',
+            $res['zone_name'],
+            $res['reservation_date'],
+            $res['time_slot'],
+            $finalAdminNotes ? ' Note: ' . $finalAdminNotes : ''
+        );
+        push_notification(
+            $pdo,
+            'customer',
+            (int)$res['user_id'],
+            $notifTitle,
+            $notifMsg,
+            $status === 'cancelled' ? 'cancel' : 'status',
+            $res['reference_code'],
+            'customer.php'
+        );
 
         Mailer::sendReservationNotice($res['email'], $res['full_name'], $res['reference_code'], $status, [
             'zone_name'        => $res['zone_name'],
             'reservation_date' => $res['reservation_date'],
             'time_slot'        => $res['time_slot'],
             'guests_count'     => $res['guests_count'],
-            'admin_notes'      => $adminNotes !== '' ? $adminNotes : $res['admin_notes'],
+            'admin_notes'      => $finalAdminNotes,
         ]);
 
         json_response(['success' => true, 'message' => 'Reservation ' . $res['reference_code'] . ' updated to ' . strtoupper($status) . '.']);

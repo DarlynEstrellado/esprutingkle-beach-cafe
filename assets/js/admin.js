@@ -937,6 +937,9 @@
         loadZones();
         loadUsers();
         loadEmails();
+        if (typeof window.refreshNotifications === 'function') {
+            window.refreshNotifications();
+        }
     }
 
     function openNewMenuModal() {

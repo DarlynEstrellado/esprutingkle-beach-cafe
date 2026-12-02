@@ -144,6 +144,27 @@ $cssVer = @filemtime(__DIR__ . '/../assets/css/style.css') ?: time();
             </nav>
 
             <div class="nav-actions">
+                <div class="notif-wrap">
+                    <button type="button" class="notif-bell-btn" id="notifBellBtn" aria-label="Admin Notifications" aria-expanded="false" title="Admin Notifications">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown" role="region" aria-label="Admin Notifications">
+                        <div class="notif-dropdown-head">
+                            <div>
+                                <strong>Admin Alerts</strong>
+                                <span class="notif-head-sub" id="notifHeaderCount">All caught up</span>
+                            </div>
+                            <button type="button" class="notif-mark-all" id="notifMarkAllBtn" style="display:none;">Mark all read</button>
+                        </div>
+                        <div class="notif-list" id="notifList">
+                            <div class="notif-empty">Loading notifications...</div>
+                        </div>
+                    </div>
+                </div>
                 <span class="admin-role-pill">Admin</span>
                 <button type="button" class="btn btn-primary btn-sm admin-desktop-logout js-admin-logout" id="adminLogoutBtn">Logout</button>
                 <button type="button" class="mobile-menu-btn" id="adminMobileMenuBtn" aria-label="Open Admin Menu" aria-expanded="false">
@@ -153,3 +174,4 @@ $cssVer = @filemtime(__DIR__ . '/../assets/css/style.css') ?: time();
             </div>
         </div>
     </header>
+    <script src="assets/js/notifications.js?v=<?= @filemtime(__DIR__ . '/../assets/js/notifications.js') ?: time() ?>"></script>
