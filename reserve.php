@@ -79,20 +79,10 @@ $timeSlots = get_time_slots();
                         </div>
                     </div>
 
-                    <div class="form-group" style="margin-bottom:12px;">
+                    <div class="form-group" style="margin-bottom:0;">
                         <label for="resNotes">Special Requests (Optional)</label>
                         <input type="text" id="resNotes" class="form-control form-control-sm" placeholder="Sunset-facing table, high chair, birthday greeting, dietary notes...">
                     </div>
-
-                    <?php if ($user): ?>
-                        <button type="submit" class="btn btn-primary btn-block" id="submitReserveBtn">
-                            Confirm Reservation & Pre-Order
-                        </button>
-                    <?php else: ?>
-                        <a href="auth.php?redirect=reserve.php" class="btn btn-primary btn-block">
-                            Sign In with Verified Gmail to Confirm Booking →
-                        </a>
-                    <?php endif; ?>
                 </form>
             </div>
 
@@ -137,11 +127,22 @@ $timeSlots = get_time_slots();
                         <strong id="consumableCreditLabel">−₱0.00</strong>
                     </div>
                     <div class="reserve-sum-total">
-                        <div>
+                        <div style="width:100%;">
                             <div style="font-weight:800;font-size:0.9rem;color:var(--ivory);">Total Amount to Pay</div>
-                            <div id="zoneFeeSummary" style="font-size:0.71rem;color:var(--aqua);line-height:1.3;max-width:260px;"></div>
+                            <div id="zoneFeeSummary" style="font-size:0.72rem;color:var(--aqua);line-height:1.35;margin-top:2px;"></div>
                         </div>
-                        <span id="grandTotalToPayLabel" style="font-size:1.38rem;font-weight:800;color:var(--gold);white-space:nowrap;">₱0.00</span>
+                        <div class="reserve-total-action-row">
+                            <span id="grandTotalToPayLabel" style="font-size:1.45rem;font-weight:800;color:var(--gold);white-space:nowrap;">₱0.00</span>
+                            <?php if ($user): ?>
+                                <button type="submit" form="reservationForm" class="btn btn-primary" id="submitReserveBtn">
+                                    Confirm Reservation →
+                                </button>
+                            <?php else: ?>
+                                <a href="auth.php?redirect=reserve.php" class="btn btn-primary">
+                                    Sign In to Book →
+                                </a>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </div>
             </div>

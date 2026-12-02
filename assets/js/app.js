@@ -331,9 +331,7 @@
         }
 
         if (submitBtn && !submitBtn.disabled) {
-            submitBtn.textContent = totalToPay > 0
-                ? `Confirm Reservation • Est. Total ${peso(totalToPay)}`
-                : 'Confirm Reservation Request';
+            submitBtn.textContent = 'Confirm Reservation →';
         }
     }
 
@@ -671,6 +669,7 @@
 
             if (!data.success) {
                 alertBox.innerHTML = `<div class="alert alert-error">${escapeHtml(data.error || 'Could not complete reservation.')}</div>`;
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
             } else {
                 state.cart = [];
                 saveCart();
@@ -684,6 +683,7 @@
                         <a href="customer.php" style="text-decoration:underline;font-weight:800;color:var(--navy);display:inline-block;margin-top:6px;">View Full Receipt in My Bookings →</a>
                     </div>
                 `;
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 showToast(`Booked! Ref: ${data.reference_code} • Est. Total ${peso(data.total_amount_due)}`);
                 checkLiveAvailability();
             }
