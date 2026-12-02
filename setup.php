@@ -130,9 +130,11 @@ try {
         'INSERT INTO menu_items (category_id, name, description, price, serving_size, image_path, is_bestseller, is_available)
          VALUES (?, ?, ?, ?, ?, ?, ?, 1)'
     );
+    $updateItemImg = $pdo->prepare('UPDATE menu_items SET image_path = ? WHERE id = ?');
 
     $catsAdded = 0;
     $itemsAdded = 0;
+    $itemsUpdated = 0;
     $sortOrder = 1;
     foreach ($seed['menu_categories'] as $cat) {
         $catCheck->execute([$cat['slug']]);
@@ -154,22 +156,27 @@ try {
         $sortOrder++;
 
         foreach ($cat['items'] as $it) {
+            $itemImg = $it['image_path'] ?? $cat['image_path'];
             $itemCheck->execute([$catId, $it['name']]);
-            if (!$itemCheck->fetch()) {
+            $existingItem = $itemCheck->fetch();
+            if (!$existingItem) {
                 $insertItem->execute([
                     $catId,
                     $it['name'],
                     $it['description'],
                     $it['price'],
                     $it['serving_size'],
-                    $cat['image_path'],
+                    $itemImg,
                     $it['is_bestseller'],
                 ]);
                 $itemsAdded++;
+            } else {
+                $updateItemImg->execute([$itemImg, (int)$existingItem['id']]);
+                $itemsUpdated++;
             }
         }
     }
-    $messages[] = "Menu seeded: $catsAdded new categories and $itemsAdded new menu items added across all 22 ESPRUTINGKLE_MENU boards.";
+    $messages[] = "Menu synced: $catsAdded new categories, $itemsAdded new items added, and $itemsUpdated existing item photos updated.";
 
     // Seed 1 sample reservation if table is empty so Admin & Customer portals look alive immediately
     $resCount = (int)$pdo->query('SELECT COUNT(*) FROM reservations')->fetchColumn();
