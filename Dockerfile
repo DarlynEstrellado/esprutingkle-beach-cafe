@@ -7,8 +7,9 @@ RUN docker-php-ext-install pdo pdo_mysql mysqli && a2enmod rewrite
 WORKDIR /var/www/html
 COPY . /var/www/html
 
-# Ensure writable session directory
-RUN mkdir -p /var/www/html/storage/sessions && chown -R www-data:www-data /var/www/html/storage
+# Ensure writable session and admin upload directories
+RUN mkdir -p /var/www/html/storage/sessions /var/www/html/assets/images/ESPRUTINGKLE_MENU/CUSTOM \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/assets/images
 
 # Respect cloud host dynamic PORT (Render/Railway) if provided
 EXPOSE 80

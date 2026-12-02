@@ -1,17 +1,66 @@
 <?php
 /**
  * Esprutingkle Beach Cafe - Menu Categories & Items REST API
+ * Supports Admin Menu CRUD with real dish photo uploads and new category creation.
  */
 
 require_once __DIR__ . '/../includes/auth.php';
 
 $action = $_GET['action'] ?? ($_POST['action'] ?? 'list');
-$input = get_json_input();
+$isMultipart = !empty($_FILES) || (isset($_SERVER['CONTENT_TYPE']) && str_contains(strtolower($_SERVER['CONTENT_TYPE']), 'multipart/form-data'));
+$input = $isMultipart ? $_POST : get_json_input();
 if (isset($input['action'])) {
     $action = $input['action'];
 }
 
 $pdo = Database::getConnection();
+
+/**
+ * Validate and save an uploaded menu/category image into assets/images/ESPRUTINGKLE_MENU/CUSTOM/
+ */
+function save_uploaded_menu_image(string $fieldName, string $prefix = 'MENU'): ?string {
+    if (empty($_FILES[$fieldName]) || $_FILES[$fieldName]['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    $file = $_FILES[$fieldName];
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        json_response(['success' => false, 'error' => 'Image upload failed (error code ' . $file['error'] . ').'], 400);
+    }
+    if ($file['size'] > 10 * 1024 * 1024) {
+        json_response(['success' => false, 'error' => 'Image is too large. Maximum allowed size is 10 MB.'], 422);
+    }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = finfo_file($finfo, $file['tmp_name']);
+    finfo_close($finfo);
+
+    $mimeToExt = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+        'image/avif' => 'avif',
+    ];
+    if (!isset($mimeToExt[$mime])) {
+        json_response(['success' => false, 'error' => 'Unsupported image format. Please upload JPG, PNG, WEBP, or AVIF.'], 422);
+    }
+
+    $ext = $mimeToExt[$mime];
+    $relDir = 'assets/images/ESPRUTINGKLE_MENU/CUSTOM';
+    $absDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relDir);
+    if (!is_dir($absDir) && !mkdir($absDir, 0775, true)) {
+        json_response(['success' => false, 'error' => 'Could not create upload folder on server.'], 500);
+    }
+
+    $safePrefix = preg_replace('/[^A-Z0-9_]/', '', strtoupper($prefix)) ?: 'MENU';
+    $filename = $safePrefix . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
+    $dest = $absDir . DIRECTORY_SEPARATOR . $filename;
+
+    if (!move_uploaded_file($file['tmp_name'], $dest)) {
+        json_response(['success' => false, 'error' => 'Failed to save uploaded image.'], 500);
+    }
+
+    return $relDir . '/' . $filename;
+}
 
 switch ($action) {
     case 'list':
@@ -81,6 +130,49 @@ switch ($action) {
         ]);
         break;
 
+    case 'create_category':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            json_response(['success' => false, 'error' => 'POST required.'], 405);
+        }
+        require_admin_api();
+
+        $name = trim((string)($input['name'] ?? ''));
+        $description = trim((string)($input['description'] ?? ''));
+        $groupType = trim((string)($input['group_type'] ?? 'food'));
+        if (!in_array($groupType, ['food', 'drinks', 'desserts'], true)) {
+            $groupType = 'food';
+        }
+        if (mb_strlen($name) < 2) {
+            json_response(['success' => false, 'error' => 'Please enter a category name.'], 422);
+        }
+
+        $slug = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $name), '-'));
+        if ($slug === '') {
+            $slug = 'cat-' . time();
+        }
+        $chk = $pdo->prepare('SELECT id FROM menu_categories WHERE slug = ?');
+        $chk->execute([$slug]);
+        if ($chk->fetch()) {
+            $slug .= '-' . random_int(10, 99);
+        }
+
+        $uploadedImg = save_uploaded_menu_image('image', 'CAT');
+        $imagePath = $uploadedImg ?: 'assets/images/ESPRUTINGKLE_MENU/SHORT_ORDERS.webp';
+        $maxSort = (int)$pdo->query('SELECT COALESCE(MAX(sort_order), 0) FROM menu_categories')->fetchColumn();
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO menu_categories (slug, name, description, image_path, group_type, sort_order, is_active)
+             VALUES (?, ?, ?, ?, ?, ?, 1)'
+        );
+        $stmt->execute([$slug, $name, $description ?: null, $imagePath, $groupType, $maxSort + 1]);
+
+        json_response([
+            'success' => true,
+            'message' => "New menu category \"$name\" created!",
+            'id'      => (int)$pdo->lastInsertId(),
+        ], 201);
+        break;
+
     case 'create_item':
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             json_response(['success' => false, 'error' => 'POST required.'], 405);
@@ -92,7 +184,7 @@ switch ($action) {
         $description = trim((string)($input['description'] ?? ''));
         $price = (float)($input['price'] ?? 0);
         $servingSize = trim((string)($input['serving_size'] ?? 'Solo'));
-        $isBestseller = !empty($input['is_bestseller']) ? 1 : 0;
+        $isBestseller = !empty($input['is_bestseller']) && $input['is_bestseller'] !== '0' ? 1 : 0;
         $isAvailable = isset($input['is_available']) ? ((int)$input['is_available'] ? 1 : 0) : 1;
 
         if ($categoryId <= 0 || $name === '' || $price <= 0) {
@@ -106,16 +198,20 @@ switch ($action) {
             json_response(['success' => false, 'error' => 'Selected menu category does not exist.'], 404);
         }
 
+        $uploadedImg = save_uploaded_menu_image('image', 'DISH');
+        $imagePath = $uploadedImg ?: $cat['image_path'];
+
         $stmt = $pdo->prepare(
             'INSERT INTO menu_items (category_id, name, description, price, serving_size, image_path, is_bestseller, is_available)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$categoryId, $name, $description, $price, $servingSize ?: 'Solo', $cat['image_path'], $isBestseller, $isAvailable]);
+        $stmt->execute([$categoryId, $name, $description, $price, $servingSize ?: 'Solo', $imagePath, $isBestseller, $isAvailable]);
 
         json_response([
-            'success' => true,
-            'message' => "Menu item \"$name\" added successfully.",
-            'id'      => (int)$pdo->lastInsertId(),
+            'success'    => true,
+            'message'    => "New menu item \"$name\" added successfully!",
+            'id'         => (int)$pdo->lastInsertId(),
+            'image_path' => $imagePath,
         ], 201);
         break;
 
@@ -131,11 +227,18 @@ switch ($action) {
         $description = trim((string)($input['description'] ?? ''));
         $price = (float)($input['price'] ?? 0);
         $servingSize = trim((string)($input['serving_size'] ?? 'Solo'));
-        $isBestseller = !empty($input['is_bestseller']) ? 1 : 0;
+        $isBestseller = !empty($input['is_bestseller']) && $input['is_bestseller'] !== '0' ? 1 : 0;
         $isAvailable = isset($input['is_available']) ? ((int)$input['is_available'] ? 1 : 0) : 1;
 
         if ($id <= 0 || $categoryId <= 0 || $name === '' || $price <= 0) {
             json_response(['success' => false, 'error' => 'Valid item ID, category, name, and price are required.'], 422);
+        }
+
+        $existingStmt = $pdo->prepare('SELECT image_path FROM menu_items WHERE id = ?');
+        $existingStmt->execute([$id]);
+        $existing = $existingStmt->fetch();
+        if (!$existing) {
+            json_response(['success' => false, 'error' => 'Menu item not found.'], 404);
         }
 
         $catStmt = $pdo->prepare('SELECT image_path FROM menu_categories WHERE id = ?');
@@ -145,14 +248,18 @@ switch ($action) {
             json_response(['success' => false, 'error' => 'Category not found.'], 404);
         }
 
+        // Preserve existing individual dish photo unless admin uploaded a new photo
+        $uploadedImg = save_uploaded_menu_image('image', 'DISH');
+        $imagePath = $uploadedImg ?: ($existing['image_path'] ?: $cat['image_path']);
+
         $stmt = $pdo->prepare(
             'UPDATE menu_items
              SET category_id = ?, name = ?, description = ?, price = ?, serving_size = ?, image_path = ?, is_bestseller = ?, is_available = ?
              WHERE id = ?'
         );
-        $stmt->execute([$categoryId, $name, $description, $price, $servingSize ?: 'Solo', $cat['image_path'], $isBestseller, $isAvailable, $id]);
+        $stmt->execute([$categoryId, $name, $description, $price, $servingSize ?: 'Solo', $imagePath, $isBestseller, $isAvailable, $id]);
 
-        json_response(['success' => true, 'message' => "Menu item \"$name\" updated."]);
+        json_response(['success' => true, 'message' => "Menu item \"$name\" updated.", 'image_path' => $imagePath]);
         break;
 
     case 'toggle_item':

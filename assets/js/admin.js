@@ -1,5 +1,7 @@
 /**
- * Esprutingkle Beach Cafe — Admin Operations Dashboard JS
+ * Esprutingkle Beach Cafe — Dedicated Admin Operations Console JS
+ * Manages Reservations, Menu Items & Categories (with Photo Upload),
+ * Photo Albums (CUSTOMERS_ALBUM & SCENERY), Beach Spaces, Customers & Outbox.
  */
 
 (() => {
@@ -7,19 +9,44 @@
     let allMenuItems = [];
     let allReservations = [];
 
+    const tabMeta = {
+        reservations: ['Reservations & Bookings', 'Review incoming requests, confirm sunset spots, and inspect customer pre-orders.'],
+        menu: ['Menu & Dish Manager', 'Add new dishes with custom photos, create new categories, update prices, or mark items sold out.'],
+        albums: ['Photo Albums Manager', 'Upload new guest photos to CUSTOMERS_ALBUM or beachfront photos to SCENERY — live on the public Gallery.'],
+        zones: ['Beach Spaces & Cottages', 'Adjust unit counts, guest capacity, and consumable minimum fees for all 6 beachfront zones.'],
+        users: ['Registered Customers & Staff', 'View verified Gmail accounts and customer reservation counts.'],
+        emails: ['Gmail OTP & Notification Outbox', 'Inspect verification codes and reservation emails delivered by the system.'],
+    };
+
     const peso = (v) => '₱' + Number(v || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     function showToast(msg) {
         const t = document.getElementById('toast');
+        if (!t) return;
         t.textContent = msg;
         t.classList.add('show');
         clearTimeout(t._t);
         t._t = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+    function switchAdminTab(tab) {
+        document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.adminTab === tab);
+        });
+        document.querySelectorAll('.admin-tab-panel').forEach(p => {
+            p.style.display = p.id === 'panel-' + tab ? 'block' : 'none';
+        });
+        const meta = tabMeta[tab];
+        if (meta) {
+            document.getElementById('adminSectionHeading').textContent = meta[0];
+            document.getElementById('adminSectionSub').textContent = meta[1];
+        }
+        document.getElementById('adminNavLinks')?.classList.remove('open');
+    }
 
     // ---------- Dashboard KPIs ----------
     async function loadDashboard() {
@@ -30,9 +57,10 @@
         document.getElementById('kpiPending').textContent = k.pending_reservations;
         document.getElementById('kpiToday').textContent = k.today_reservations;
         document.getElementById('kpiTodayGuests').textContent = `${k.today_guests} guests expected today`;
-        document.getElementById('kpiCustomers').textContent = k.verified_customers;
+        document.getElementById('kpiMenuTotal').textContent = k.total_menu_items;
+        document.getElementById('kpiMenuCount').textContent = `${k.available_menu_items} active dishes • ${k.album_photos_count ?? 0} album photos`;
         document.getElementById('kpiRevenue').textContent = peso(k.preorder_revenue);
-        document.getElementById('kpiMenuCount').textContent = `${k.available_menu_items} / ${k.total_menu_items} menu items active`;
+        document.getElementById('kpiCustomersSub').textContent = `${k.verified_customers} verified Gmail customers`;
     }
 
     // ---------- Reservations ----------
@@ -131,7 +159,7 @@
 
         const filterSel = document.getElementById('menuFilterCategory');
         const currentFilter = filterSel.value || 'all';
-        filterSel.innerHTML = `<option value="all">All 22 Menu Categories (${allMenuItems.length})</option>` +
+        filterSel.innerHTML = `<option value="all">All ${allCategories.length} Categories (${allMenuItems.length} items)</option>` +
             allCategories.map(c => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`).join('');
         filterSel.value = currentFilter;
 
@@ -156,7 +184,7 @@
             <tr>
                 <td>
                     <div style="display:flex;align-items:center;gap:10px;">
-                        <img src="${escapeHtml(it.image_path)}" alt="" style="width:48px;height:40px;object-fit:cover;border-radius:8px;">
+                        <img src="${escapeHtml(it.image_path)}" alt="" style="width:52px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--gold);">
                         <div>
                             <strong>${escapeHtml(it.name)}</strong> ${it.is_bestseller ? '<span style="color:var(--sand);">★</span>' : ''}<br>
                             <span style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(it.description || '')}</span>
@@ -165,7 +193,7 @@
                 </td>
                 <td>${escapeHtml(it.category_name)}</td>
                 <td>${escapeHtml(it.serving_size || 'Solo')}</td>
-                <td><strong style="color:var(--sand);">${peso(it.price)}</strong></td>
+                <td><strong style="color:var(--navy);">${peso(it.price)}</strong></td>
                 <td>
                     <span class="status-badge ${it.is_available ? 'status-confirmed' : 'status-cancelled'}">
                         ${it.is_available ? 'Available' : 'Sold Out'}
@@ -174,7 +202,7 @@
                 <td>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-outline btn-sm" data-edit-item="${it.id}">Edit</button>
-                        <button type="button" class="btn btn-outline btn-sm" data-toggle-item="${it.id}">${it.is_available ? 'Mark Sold Out' : 'Restock'}</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-toggle-item="${it.id}">${it.is_available ? 'Sold Out' : 'Restock'}</button>
                         <button type="button" class="btn btn-danger btn-sm" data-del-item="${it.id}">Delete</button>
                     </div>
                 </td>
@@ -194,6 +222,15 @@
                 document.getElementById('editItemDesc').value = it.description || '';
                 document.getElementById('editItemBestseller').checked = !!it.is_bestseller;
                 document.getElementById('editItemAvailable').checked = !!it.is_available;
+                document.getElementById('editItemPhoto').value = '';
+                const prevWrap = document.getElementById('editItemPhotoPreviewWrap');
+                const prevImg = document.getElementById('editItemPhotoPreview');
+                if (it.image_path) {
+                    prevImg.src = it.image_path;
+                    prevWrap.style.display = 'block';
+                } else {
+                    prevWrap.style.display = 'none';
+                }
                 openModal('menuModal');
             });
         });
@@ -226,6 +263,60 @@
                 loadDashboard();
             });
         });
+    }
+
+    // ---------- Photo Albums Manager (CUSTOMERS_ALBUM & SCENERY) ----------
+    async function loadAlbums() {
+        const res = await fetch('api/admin.php?action=gallery_list');
+        const data = await res.json();
+        if (!data.success) return;
+
+        const cust = data.customers_album || [];
+        const scen = data.scenery_album || [];
+        document.getElementById('adminCustAlbumCount').textContent = cust.length;
+        document.getElementById('adminScenAlbumCount').textContent = scen.length;
+
+        const renderGrid = (elId, photos, albumKey) => {
+            const el = document.getElementById(elId);
+            if (!photos.length) {
+                el.innerHTML = `<div style="color:var(--text-muted);font-size:0.85rem;">No photos in this album yet.</div>`;
+                return;
+            }
+            el.innerHTML = photos.map(p => `
+                <div class="album-admin-card">
+                    <img src="${escapeHtml(p.path)}" alt="${escapeHtml(p.filename)}" loading="lazy">
+                    <div class="album-admin-meta">
+                        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(p.filename)}">
+                            <strong>${escapeHtml(p.filename)}</strong><br>
+                            <span style="color:var(--text-muted);">${p.size_kb} KB</span>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:0.72rem;" data-del-photo="${escapeHtml(p.filename)}" data-del-album="${albumKey}">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+            el.querySelectorAll('[data-del-photo]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const fname = btn.dataset.delPhoto;
+                    const alb = btn.dataset.delAlbum;
+                    if (!confirm(`Delete "${fname}" from this album?`)) return;
+                    const res = await fetch('api/admin.php?action=delete_album_photo', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'delete_album_photo', album: alb, filename: fname }),
+                    });
+                    const out = await res.json();
+                    showToast(out.message || out.error);
+                    if (out.success) {
+                        loadAlbums();
+                        loadDashboard();
+                    }
+                });
+            });
+        };
+
+        renderGrid('adminCustAlbumGrid', cust, 'customers');
+        renderGrid('adminScenAlbumGrid', scen, 'scenery');
     }
 
     // ---------- Zones ----------
@@ -308,7 +399,7 @@
         const tbody = document.getElementById('adminEmailsBody');
         const logs = data.logs || [];
         if (logs.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No emails logged yet. Register a Gmail account or confirm a reservation to see logs here.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No emails logged yet.</td></tr>`;
             return;
         }
         tbody.innerHTML = logs.map(l => `
@@ -326,22 +417,41 @@
         loadDashboard();
         loadReservations();
         loadAdminMenu();
+        loadAlbums();
         loadZones();
         loadUsers();
         loadEmails();
     }
 
+    function openNewMenuModal() {
+        document.getElementById('menuModalTitle').textContent = 'Add New Menu Item';
+        document.getElementById('editItemId').value = '';
+        document.getElementById('menuItemForm').reset();
+        document.getElementById('editItemAvailable').checked = true;
+        document.getElementById('editItemPhotoPreviewWrap').style.display = 'none';
+        openModal('menuModal');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         refreshAll();
 
-        // Tab switch
-        document.querySelectorAll('#adminTabs .pill-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('#adminTabs .pill-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                document.querySelectorAll('.admin-tab-panel').forEach(p => p.style.display = 'none');
-                document.getElementById('panel-' + btn.dataset.tab).style.display = 'block';
-            });
+        // Dedicated Admin Header nav switching
+        document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+            btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
+        });
+
+        document.getElementById('adminMobileMenuBtn')?.addEventListener('click', () => {
+            document.getElementById('adminNavLinks')?.classList.toggle('open');
+        });
+
+        // Quick action shortcuts
+        document.getElementById('quickAddMenuBtn')?.addEventListener('click', () => {
+            switchAdminTab('menu');
+            openNewMenuModal();
+        });
+        document.getElementById('quickAddAlbumBtn')?.addEventListener('click', () => {
+            switchAdminTab('albums');
+            document.getElementById('uploadAlbumFiles')?.focus();
         });
 
         document.querySelectorAll('[data-close-modal]').forEach(btn => {
@@ -382,54 +492,154 @@
             }
         });
 
-        // Menu filter & Add/Edit submit
+        // Menu filter & Add/Edit with Dish Photo Upload (FormData)
         document.getElementById('menuFilterCategory').addEventListener('change', renderAdminMenuTable);
         document.getElementById('menuFilterSearch').addEventListener('input', renderAdminMenuTable);
-        document.getElementById('openAddMenuModalBtn').addEventListener('click', () => {
-            document.getElementById('menuModalTitle').textContent = 'Add New Menu Item';
-            document.getElementById('editItemId').value = '';
-            document.getElementById('menuItemForm').reset();
-            document.getElementById('editItemAvailable').checked = true;
-            openModal('menuModal');
+        document.getElementById('openAddMenuModalBtn').addEventListener('click', openNewMenuModal);
+        document.getElementById('openAddCategoryModalBtn').addEventListener('click', () => {
+            document.getElementById('categoryCreateForm').reset();
+            openModal('categoryModal');
+        });
+
+        document.getElementById('editItemPhoto').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            const wrap = document.getElementById('editItemPhotoPreviewWrap');
+            const img = document.getElementById('editItemPhotoPreview');
+            if (file) {
+                img.src = URL.createObjectURL(file);
+                wrap.style.display = 'block';
+            }
         });
 
         document.getElementById('menuItemForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = Number(document.getElementById('editItemId').value || 0);
             const action = id > 0 ? 'update_item' : 'create_item';
-            const payload = {
-                action,
-                id,
-                category_id: Number(document.getElementById('editItemCategory').value),
-                name: document.getElementById('editItemName').value.trim(),
-                price: Number(document.getElementById('editItemPrice').value),
-                serving_size: document.getElementById('editItemServing').value.trim() || 'Solo',
-                description: document.getElementById('editItemDesc').value.trim(),
-                is_bestseller: document.getElementById('editItemBestseller').checked ? 1 : 0,
-                is_available: document.getElementById('editItemAvailable').checked ? 1 : 0,
-            };
-            const res = await fetch(`api/menu.php?action=${action}`, {
+            const btn = document.getElementById('saveMenuItemBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            try {
+                const fd = new FormData();
+                fd.append('action', action);
+                if (id > 0) fd.append('id', String(id));
+                fd.append('category_id', document.getElementById('editItemCategory').value);
+                fd.append('name', document.getElementById('editItemName').value.trim());
+                fd.append('price', document.getElementById('editItemPrice').value);
+                fd.append('serving_size', document.getElementById('editItemServing').value.trim() || 'Solo');
+                fd.append('description', document.getElementById('editItemDesc').value.trim());
+                fd.append('is_bestseller', document.getElementById('editItemBestseller').checked ? '1' : '0');
+                fd.append('is_available', document.getElementById('editItemAvailable').checked ? '1' : '0');
+
+                const photoFile = document.getElementById('editItemPhoto').files?.[0];
+                if (photoFile) {
+                    fd.append('image', photoFile);
+                }
+
+                const res = await fetch(`api/menu.php?action=${action}`, {
+                    method: 'POST',
+                    body: fd,
+                });
+                const out = await res.json();
+                showToast(out.message || out.error);
+                if (out.success) {
+                    closeModal('menuModal');
+                    loadAdminMenu();
+                    loadDashboard();
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save Menu Item';
+            }
+        });
+
+        // Create New Menu Category
+        document.getElementById('categoryCreateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData();
+            fd.append('action', 'create_category');
+            fd.append('name', document.getElementById('newCatName').value.trim());
+            fd.append('group_type', document.getElementById('newCatGroup').value);
+            fd.append('description', document.getElementById('newCatDesc').value.trim());
+            const cover = document.getElementById('newCatPhoto').files?.[0];
+            if (cover) fd.append('image', cover);
+
+            const res = await fetch('api/menu.php?action=create_category', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
+                body: fd,
             });
             const out = await res.json();
             showToast(out.message || out.error);
             if (out.success) {
-                closeModal('menuModal');
+                closeModal('categoryModal');
                 loadAdminMenu();
-                loadDashboard();
             }
         });
 
-        document.getElementById('refreshAllBtn').addEventListener('click', () => {
+        // Album photo previews & multi-file upload
+        document.getElementById('uploadAlbumFiles').addEventListener('change', (e) => {
+            const files = Array.from(e.target.files || []);
+            const wrap = document.getElementById('albumPreviewWrap');
+            const strip = document.getElementById('albumPreviewStrip');
+            if (!files.length) {
+                wrap.style.display = 'none';
+                strip.innerHTML = '';
+                return;
+            }
+            strip.innerHTML = files.map(f => `<img src="${URL.createObjectURL(f)}" alt="${escapeHtml(f.name)}" title="${escapeHtml(f.name)}">`).join('');
+            wrap.style.display = 'block';
+        });
+
+        document.getElementById('albumUploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const files = document.getElementById('uploadAlbumFiles').files;
+            const alertBox = document.getElementById('albumUploadAlert');
+            const btn = document.getElementById('albumUploadSubmitBtn');
+            if (!files || !files.length) {
+                alertBox.innerHTML = `<div class="alert alert-error">Please select at least one photo.</div>`;
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Uploading...';
+            alertBox.innerHTML = '';
+
+            try {
+                const fd = new FormData();
+                fd.append('action', 'upload_album_photo');
+                fd.append('album', document.getElementById('uploadAlbumTarget').value);
+                for (const f of files) {
+                    fd.append('photos[]', f);
+                }
+
+                const res = await fetch('api/admin.php?action=upload_album_photo', {
+                    method: 'POST',
+                    body: fd,
+                });
+                const out = await res.json();
+                alertBox.innerHTML = `<div class="alert alert-${out.success ? 'success' : 'error'}">${escapeHtml(out.message || out.error)}</div>`;
+                if (out.success) {
+                    document.getElementById('albumUploadForm').reset();
+                    document.getElementById('albumPreviewWrap').style.display = 'none';
+                    document.getElementById('albumPreviewStrip').innerHTML = '';
+                    showToast(out.message);
+                    loadAlbums();
+                    loadDashboard();
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Upload Photo(s) to Album';
+            }
+        });
+
+        document.getElementById('refreshAllBtn')?.addEventListener('click', () => {
             refreshAll();
-            showToast('Dashboard refreshed');
+            showToast('Admin console refreshed');
         });
 
         document.getElementById('adminLogoutBtn')?.addEventListener('click', async () => {
             await fetch('api/auth.php?action=logout', { method: 'POST' });
-            window.location.href = 'index.php';
+            window.location.href = 'auth.php';
         });
     });
 })();
