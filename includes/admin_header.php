@@ -16,7 +16,7 @@ $cssVer = @filemtime(__DIR__ . '/../assets/css/style.css') ?: time();
     <link rel="stylesheet" href="assets/css/style.css?v=<?= $cssVer ?>">
     <style>
         .admin-navbar {
-            background: #162630;
+            background: linear-gradient(90deg, #0B1E28 0%, #122B38 55%, #0E232E 100%);
             border-bottom: 3px solid var(--aqua);
         }
         .admin-brand-mark {
