@@ -66,8 +66,8 @@
                 : '';
 
             return `
-                <article class="card-panel" style="display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start;">
-                    <img src="${escapeHtml(r.zone_image)}" alt="${escapeHtml(r.zone_name)}" style="width:100%;height:165px;object-fit:cover;border-radius:14px;border:1px solid var(--border-soft);">
+                <article class="card-panel booking-card-grid">
+                    <img src="${escapeHtml(r.zone_image)}" alt="${escapeHtml(r.zone_name)}" class="booking-card-img">
                     <div>
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
                             <div>

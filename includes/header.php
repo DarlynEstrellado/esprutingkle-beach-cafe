@@ -1,8 +1,6 @@
 <?php
 /**
- * Unified Navigation Header — Used consistently across ALL pages
- * (Home, Walkthrough, Spaces, Menu, Gallery, Reserve, Contact, Customer Portal, Admin Dashboard)
- * Expects $pageTitle (string) and $activeNav (home|walkthrough|spaces|menu|gallery|reserve|contact|customer|admin)
+ * Unified Navigation Header — Mobile-First Responsive across ALL Customer & Public pages
  */
 require_once __DIR__ . '/auth.php';
 $user = $user ?? current_user();
@@ -36,27 +34,45 @@ $activeNav = $activeNav ?? 'home';
                 <a href="gallery.php" class="<?= $activeNav === 'gallery' ? 'active' : '' ?>">Gallery</a>
                 <a href="reserve.php" class="<?= $activeNav === 'reserve' ? 'active' : '' ?>">Reserve Now</a>
                 <a href="contact.php" class="<?= $activeNav === 'contact' ? 'active' : '' ?>">Contact</a>
+
+                <!-- Mobile-only account actions inside drawer so top bar never overflows -->
+                <div class="mobile-drawer-auth">
+                    <?php if ($user): ?>
+                        <?php if ($user['role'] === 'admin'): ?>
+                            <a href="admin.php" class="btn btn-primary btn-sm btn-block">Admin Console</a>
+                        <?php else: ?>
+                            <a href="customer.php" class="btn btn-primary btn-sm btn-block">My Bookings</a>
+                        <?php endif; ?>
+                        <button type="button" class="btn btn-outline btn-sm btn-block js-logout-trigger">Logout</button>
+                    <?php else: ?>
+                        <a href="auth.php" class="btn btn-primary btn-sm btn-block">Gmail Login / Sign Up</a>
+                    <?php endif; ?>
+                </div>
             </nav>
 
             <div class="nav-actions">
                 <a href="reserve.php" class="bag-pill" title="View Pre-Order Bag & Reserve">
-                    Pre-order <span class="bag-count" id="navBagCount">0</span>
+                    <span class="bag-label-full">Pre-order</span>
+                    <span class="bag-label-short">Bag</span>
+                    <span class="bag-count" id="navBagCount">0</span>
                 </a>
-                <?php if ($user): ?>
-                    <?php if ($user['role'] === 'admin'): ?>
-                        <a href="admin.php" class="btn <?= $activeNav === 'admin' ? 'btn-lagoon' : 'btn-primary' ?> btn-sm">
-                            Admin Panel
-                        </a>
+                <div class="desktop-auth-actions">
+                    <?php if ($user): ?>
+                        <?php if ($user['role'] === 'admin'): ?>
+                            <a href="admin.php" class="btn <?= $activeNav === 'admin' ? 'btn-lagoon' : 'btn-primary' ?> btn-sm">
+                                Admin Console
+                            </a>
+                        <?php else: ?>
+                            <a href="customer.php" class="btn <?= $activeNav === 'customer' ? 'btn-lagoon' : 'btn-primary' ?> btn-sm">
+                                My Bookings
+                            </a>
+                        <?php endif; ?>
+                        <button type="button" class="btn btn-outline btn-sm js-logout-trigger" id="navLogoutBtn">Logout</button>
                     <?php else: ?>
-                        <a href="customer.php" class="btn <?= $activeNav === 'customer' ? 'btn-lagoon' : 'btn-primary' ?> btn-sm">
-                            My Bookings
-                        </a>
+                        <a href="auth.php" class="btn btn-primary btn-sm">Gmail Login / Sign Up</a>
                     <?php endif; ?>
-                    <button type="button" class="btn btn-outline btn-sm" id="navLogoutBtn">Logout</button>
-                <?php else: ?>
-                    <a href="auth.php" class="btn btn-primary btn-sm">Gmail Login / Sign Up</a>
-                <?php endif; ?>
-                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
+                </div>
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation">☰</button>
             </div>
         </div>
     </header>
@@ -78,14 +94,14 @@ $activeNav = $activeNav ?? 'home';
                     });
                 }
 
-                const logoutBtn = document.getElementById('navLogoutBtn');
-                if (logoutBtn && !logoutBtn.dataset.bound) {
-                    logoutBtn.dataset.bound = '1';
-                    logoutBtn.addEventListener('click', async () => {
+                document.querySelectorAll('.js-logout-trigger').forEach((btn) => {
+                    if (btn.dataset.bound) return;
+                    btn.dataset.bound = '1';
+                    btn.addEventListener('click', async () => {
                         await fetch('api/auth.php?action=logout', { method: 'POST' });
                         window.location.href = 'index.php';
                     });
-                }
+                });
             });
         })();
     </script>
