@@ -96,8 +96,8 @@
             }
 
             setAlert('success', escapeHtml(data.message));
-            const params = new URLSearchParams(window.location.search);
-            const redirect = params.get('redirect') || data.redirect || 'customer.php';
+            const isAdmin = data.user && data.user.role === 'admin';
+            const redirect = isAdmin ? 'admin.php#panel-reservations' : (data.redirect || 'index.php');
             setTimeout(() => { window.location.href = redirect; }, 450);
         } catch (err) {
             setAlert('error', 'Network error connecting to backend API.');
@@ -176,7 +176,7 @@
                 return;
             }
             setAlert('success', escapeHtml(data.message));
-            setTimeout(() => { window.location.href = data.redirect || 'customer.php'; }, 600);
+            setTimeout(() => { window.location.href = data.redirect || 'index.php'; }, 600);
         } catch (err) {
             setAlert('error', 'Network error.');
         } finally {

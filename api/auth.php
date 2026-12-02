@@ -139,7 +139,7 @@ switch ($action) {
             json_response([
                 'success'  => true,
                 'message'  => 'Your Gmail is already verified. Signed you in!',
-                'redirect' => $user['role'] === 'admin' ? 'admin.php' : 'customer.php',
+                'redirect' => $user['role'] === 'admin' ? 'admin.php#panel-reservations' : 'index.php',
             ]);
         }
 
@@ -166,7 +166,7 @@ switch ($action) {
                 'email'     => $user['email'],
                 'role'      => $user['role'],
             ],
-            'redirect' => $user['role'] === 'admin' ? 'admin.php' : 'customer.php',
+            'redirect' => $user['role'] === 'admin' ? 'admin.php#panel-reservations' : 'index.php',
         ]);
         break;
 
@@ -252,7 +252,7 @@ switch ($action) {
                 'phone'     => $user['phone'],
                 'role'      => $user['role'],
             ],
-            'redirect' => $user['role'] === 'admin' ? 'admin.php' : 'customer.php',
+            'redirect' => $user['role'] === 'admin' ? 'admin.php#panel-reservations' : 'index.php',
         ]);
         break;
 

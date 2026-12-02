@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/auth.php';
 $user = current_user();
 if ($user && (int)$user['is_verified'] === 1) {
-    header('Location: ' . ($user['role'] === 'admin' ? 'admin.php' : 'customer.php'));
+    header('Location: ' . ($user['role'] === 'admin' ? 'admin.php#panel-reservations' : 'index.php'));
     exit;
 }
 ?>
