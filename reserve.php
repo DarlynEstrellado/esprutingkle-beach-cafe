@@ -5,50 +5,43 @@ require __DIR__ . '/includes/header.php';
 $timeSlots = get_time_slots();
 ?>
 
-<main class="section" style="padding-top:112px;min-height:calc(100vh - 140px);">
-    <div class="container">
-        <div class="section-header">
+<main class="reserve-page">
+    <div class="container reserve-container">
+        <!-- Slim Header Strip -->
+        <div class="reserve-topbar">
             <div>
-                <span class="section-tag">Online Reservation & Pre-Order</span>
-                <h1 class="section-title">Reserve Your Beachfront Spot</h1>
-                <p class="section-subtitle">
-                    Select your beach space, date, and time slot, add any pre-order food & drinks, and see your exact estimated total to pay before confirming.
-                </p>
+                <h1 class="reserve-heading">Reserve Your Beachfront Spot</h1>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a href="spaces.php" class="btn btn-outline">Compare Beach Spaces</a>
-                <a href="menu.php" class="btn btn-outline">Full Menu Page</a>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <?php if ($user): ?>
+                    <span class="reserve-user-pill">✓ <?= htmlspecialchars($user['full_name']) ?> (<?= htmlspecialchars($user['email']) ?>)</span>
+                <?php else: ?>
+                    <a href="auth.php?redirect=reserve.php" class="btn btn-lagoon btn-sm">Sign In with Verified Gmail</a>
+                <?php endif; ?>
+                <a href="spaces.php" class="btn btn-outline btn-sm">Spaces</a>
+                <a href="menu.php" class="btn btn-outline btn-sm">Full Menu</a>
             </div>
         </div>
 
-        <div class="reservation-grid">
-            <!-- Left: Reservation Form -->
-            <div class="card-panel">
-                <h2 style="margin:0 0 16px;font-family:var(--font-display);font-size:1.45rem;">1. Reservation Details</h2>
+        <div id="reserveAlert"></div>
 
-                <?php if (!$user): ?>
-                    <div class="alert alert-info">
-                        <strong>Verified Gmail Required:</strong> You can pick your space and add your pre-order food now, then
-                        <a href="auth.php?redirect=reserve.php" style="text-decoration:underline;font-weight:800;color:var(--navy);">Sign In or Sign Up with your verified @gmail.com</a>
-                        to confirm your booking.
-                    </div>
-                <?php else: ?>
-                    <div class="alert alert-success">
-                        Booking as <strong><?= htmlspecialchars($user['full_name']) ?></strong> (<?= htmlspecialchars($user['email']) ?> ✓ Verified Gmail)
-                    </div>
-                <?php endif; ?>
-
-                <div id="reserveAlert"></div>
+        <div class="reserve-grid-compact">
+            <!-- Left: Compact Reservation Details -->
+            <div class="card-panel reserve-card">
+                <div class="reserve-card-title">
+                    <h2>1. Reservation Details</h2>
+                    <span style="font-size:0.75rem;color:var(--text-muted);">Click any spot tile to select</span>
+                </div>
 
                 <form id="reservationForm">
-                    <div class="form-grid">
+                    <div class="reserve-row-2">
                         <div class="form-group">
-                            <label for="resDate">Reservation Date *</label>
-                            <input type="date" id="resDate" class="form-control" min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
+                            <label for="resDate">Date *</label>
+                            <input type="date" id="resDate" class="form-control form-control-sm" min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d', strtotime('+1 day')) ?>" required>
                         </div>
                         <div class="form-group">
                             <label for="resTimeSlot">Time Slot *</label>
-                            <select id="resTimeSlot" class="form-control" required>
+                            <select id="resTimeSlot" class="form-control form-control-sm" required>
                                 <?php foreach ($timeSlots as $slot): ?>
                                     <option value="<?= htmlspecialchars($slot) ?>" <?= str_contains($slot, 'Sunset') ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($slot) ?>
@@ -56,38 +49,39 @@ $timeSlots = get_time_slots();
                                 <?php endforeach; ?>
                             </select>
                         </div>
+                    </div>
 
-                        <div class="form-group full">
-                            <label for="resZone">Selected Cafe Space / Zone *</label>
-                            <select id="resZone" class="form-control" required></select>
-                            <div class="avail-list" id="liveAvailabilityList"></div>
-                        </div>
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <label for="resZone">Selected Beach Space / Zone *</label>
+                        <select id="resZone" class="form-control form-control-sm" required></select>
+                        <div class="avail-grid-compact" id="liveAvailabilityList"></div>
+                    </div>
 
+                    <div class="reserve-row-3">
                         <div class="form-group">
-                            <label for="resGuests">Number of Guests *</label>
-                            <input type="number" id="resGuests" class="form-control" min="1" max="25" value="2" required>
+                            <label for="resGuests">Guests *</label>
+                            <input type="number" id="resGuests" class="form-control form-control-sm" min="1" max="25" value="2" required>
                         </div>
                         <div class="form-group">
-                            <label for="resPhone">Contact Mobile Number *</label>
-                            <input type="tel" id="resPhone" class="form-control" placeholder="09XX XXX XXXX" value="<?= htmlspecialchars($user['phone'] ?? '') ?>" required>
+                            <label for="resPhone">Mobile No. *</label>
+                            <input type="tel" id="resPhone" class="form-control form-control-sm" placeholder="09XX XXX XXXX" value="<?= htmlspecialchars($user['phone'] ?? '') ?>" required>
                         </div>
-
-                        <div class="form-group full">
-                            <label for="resOccasion">Occasion / Visit Type</label>
-                            <select id="resOccasion" class="form-control">
-                                <option value="Casual Dining">Casual Dining / Coffee</option>
+                        <div class="form-group">
+                            <label for="resOccasion">Occasion</label>
+                            <select id="resOccasion" class="form-control form-control-sm">
+                                <option value="Casual Dining">Casual Dining</option>
                                 <option value="Sunset Hangout">Sunset Hangout</option>
                                 <option value="Family Gathering">Family Gathering</option>
-                                <option value="Birthday Celebration">Birthday Celebration</option>
-                                <option value="Barkada Outing">Barkada Beach Outing</option>
-                                <option value="Date Night">Romantic Beach Date</option>
+                                <option value="Birthday Celebration">Birthday</option>
+                                <option value="Barkada Outing">Barkada Outing</option>
+                                <option value="Date Night">Date Night</option>
                             </select>
                         </div>
+                    </div>
 
-                        <div class="form-group full">
-                            <label for="resNotes">Special Requests (Optional)</label>
-                            <textarea id="resNotes" rows="3" class="form-control" placeholder="High chair, sunset-facing table, birthday greeting, dietary notes..."></textarea>
-                        </div>
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label for="resNotes">Special Requests (Optional)</label>
+                        <input type="text" id="resNotes" class="form-control form-control-sm" placeholder="Sunset-facing table, high chair, birthday greeting, dietary notes...">
                     </div>
 
                     <?php if ($user): ?>
@@ -96,70 +90,58 @@ $timeSlots = get_time_slots();
                         </button>
                     <?php else: ?>
                         <a href="auth.php?redirect=reserve.php" class="btn btn-primary btn-block">
-                            Sign In with Verified Gmail to Complete Booking →
+                            Sign In with Verified Gmail to Confirm Booking →
                         </a>
                     <?php endif; ?>
                 </form>
             </div>
 
-            <!-- Right: Inline Pre-Order Menu Picker + Exact Total Amount to Pay -->
-            <div style="display:flex;flex-direction:column;gap:20px;">
-                <div class="card-panel" id="preorderBagCard">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
-                        <h2 style="margin:0;font-family:var(--font-display);font-size:1.35rem;">2. Pre-Order Food & Drinks</h2>
-                        <button type="button" class="btn btn-sm btn-outline" id="clearCartBtn">Clear</button>
+            <!-- Right: Compact Pre-Order Food & Live Payment Summary -->
+            <div class="card-panel reserve-card" id="preorderBagCard">
+                <div class="reserve-card-title">
+                    <h2>2. Pre-Order Food & Total</h2>
+                    <button type="button" class="btn btn-sm btn-outline" id="clearCartBtn" style="padding:4px 10px;font-size:0.75rem;">Clear Bag</button>
+                </div>
+
+                <!-- Compact Inline Menu Picker -->
+                <div class="reserve-picker-box">
+                    <div class="reserve-row-2" style="gap:8px;margin-bottom:8px;">
+                        <select id="resMenuCatFilter" class="form-control form-control-sm">
+                            <option value="all">All 22 Categories</option>
+                        </select>
+                        <input type="search" id="resMenuSearch" class="form-control form-control-sm" placeholder="Search dish or drink...">
                     </div>
-                    <p style="font-size:0.83rem;color:var(--text-muted);margin:0 0 12px;">
-                        Add dishes directly below or from the <a href="menu.php" style="color:var(--sunset);font-weight:700;text-decoration:underline;">Full Menu</a>. Everything you add is saved with your reservation.
-                    </p>
+                    <div id="resMenuPickerList" class="reserve-picker-list"></div>
+                </div>
 
-                    <!-- Inline Quick Menu Picker -->
-                    <div style="background:var(--ivory);border:1.5px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:14px;">
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-                            <select id="resMenuCatFilter" class="form-control" style="padding:8px 10px;font-size:0.83rem;">
-                                <option value="all">All 22 Categories</option>
-                            </select>
-                            <input type="search" id="resMenuSearch" class="form-control" style="padding:8px 10px;font-size:0.83rem;" placeholder="Search dish or drink...">
-                        </div>
-                        <div id="resMenuPickerList" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;padding-right:2px;"></div>
+                <!-- Selected Items -->
+                <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px;">
+                    <span style="font-size:0.76rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--navy);">
+                        Selected Pre-Orders (<span id="bagItemCountText">0</span>)
+                    </span>
+                </div>
+                <div class="cart-items reserve-cart-compact" id="cartItemsList"></div>
+
+                <!-- Compact Payment Summary -->
+                <div class="reserve-summary-box">
+                    <div class="reserve-sum-row">
+                        <span>Pre-Order Food Subtotal</span>
+                        <strong id="cartTotalLabel">₱0.00</strong>
                     </div>
-
-                    <!-- Selected Pre-Order Items -->
-                    <div style="font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--navy);margin-bottom:6px;">
-                        Your Selected Pre-Order Items (<span id="bagItemCountText">0</span>)
+                    <div class="reserve-sum-row">
+                        <span id="zoneFeeRowLabel">Space / Cottage Fee</span>
+                        <strong id="zoneFeeAmountLabel">₱0.00</strong>
                     </div>
-                    <div class="cart-items" id="cartItemsList"></div>
-
-                    <!-- Exact Payment Summary & Total Amount to Pay -->
-                    <div style="background:var(--navy);color:var(--ivory);border-radius:16px;padding:18px;margin-top:14px;border:2px solid var(--gold);">
-                        <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;">
-                            Reservation Payment Summary
+                    <div id="consumableCreditRow" class="reserve-sum-row" style="display:none;color:var(--aqua);">
+                        <span>Consumable Credit Applied</span>
+                        <strong id="consumableCreditLabel">−₱0.00</strong>
+                    </div>
+                    <div class="reserve-sum-total">
+                        <div>
+                            <div style="font-weight:800;font-size:0.9rem;color:var(--ivory);">Total Amount to Pay</div>
+                            <div id="zoneFeeSummary" style="font-size:0.71rem;color:var(--aqua);line-height:1.3;max-width:260px;"></div>
                         </div>
-
-                        <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:6px;color:var(--beige);">
-                            <span>Pre-Order Food & Drinks Subtotal</span>
-                            <strong id="cartTotalLabel">₱0.00</strong>
-                        </div>
-
-                        <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:6px;color:var(--beige);">
-                            <span id="zoneFeeRowLabel">Space / Cottage Consumable Min.</span>
-                            <strong id="zoneFeeAmountLabel">₱0.00</strong>
-                        </div>
-
-                        <div id="consumableCreditRow" style="display:none;justify-content:space-between;font-size:0.82rem;margin-bottom:8px;color:var(--aqua);">
-                            <span>Consumable Credit Applied to Food</span>
-                            <strong id="consumableCreditLabel">−₱0.00</strong>
-                        </div>
-
-                        <div style="border-top:1px solid rgba(216,193,138,0.45);margin-top:10px;padding-top:12px;display:flex;justify-content:space-between;align-items:baseline;">
-                            <div>
-                                <div style="font-weight:800;font-size:0.96rem;color:var(--ivory);">Total Amount to Pay</div>
-                                <div style="font-size:0.74rem;color:var(--beige);">Payable at Esprutingkle Beach Cafe</div>
-                            </div>
-                            <span id="grandTotalToPayLabel" style="font-size:1.55rem;font-weight:800;color:var(--gold);">₱0.00</span>
-                        </div>
-
-                        <div id="zoneFeeSummary" style="margin-top:10px;font-size:0.78rem;color:var(--aqua);line-height:1.45;"></div>
+                        <span id="grandTotalToPayLabel" style="font-size:1.38rem;font-weight:800;color:var(--gold);white-space:nowrap;">₱0.00</span>
                     </div>
                 </div>
             </div>
