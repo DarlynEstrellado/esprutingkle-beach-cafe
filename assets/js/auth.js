@@ -51,10 +51,14 @@
         `;
     }
 
-    // Tab switching
+    // Tab switching + support ?tab=register deep link
     document.querySelectorAll('.auth-tab').forEach(btn => {
         btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
+    const initTab = new URLSearchParams(window.location.search).get('tab');
+    if (initTab === 'register') {
+        switchView('register');
+    }
 
     // Demo quick-fill buttons
     document.getElementById('fillCustomerDemo')?.addEventListener('click', () => {

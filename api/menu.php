@@ -13,7 +13,18 @@ if (isset($input['action'])) {
     $action = $input['action'];
 }
 
-$pdo = Database::getConnection();
+$pdo = null;
+try {
+    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s', DB_HOST, DB_PORT, DB_NAME, DB_CHARSET);
+    $pdo = new PDO($dsn, DB_USER, DB_PASS, [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+} catch (Throwable $e) {
+    if ($action !== 'list') {
+        json_response(['success' => false, 'error' => 'Database not connected yet. Add MySQL on Railway and open /setup.php.'], 500);
+    }
+}
 
 /**
  * Validate and save an uploaded menu/category image into assets/images/ESPRUTINGKLE_MENU/CUSTOM/
@@ -64,6 +75,45 @@ function save_uploaded_menu_image(string $fieldName, string $prefix = 'MENU'): ?
 
 switch ($action) {
     case 'list':
+        if (!$pdo) {
+            // Read-only fallback from seed_data.php so Menu always displays even before MySQL is linked
+            $seed = require __DIR__ . '/../database/seed_data.php';
+            $categories = [];
+            $items = [];
+            $cid = 1;
+            $iid = 1;
+            foreach ($seed['menu_categories'] as $c) {
+                $categories[] = [
+                    'id'          => $cid,
+                    'slug'        => $c['slug'],
+                    'name'        => $c['name'],
+                    'description' => $c['description'],
+                    'image_path'  => $c['image_path'],
+                    'group_type'  => $c['group_type'],
+                    'sort_order'  => $cid,
+                    'is_active'   => 1,
+                ];
+                foreach ($c['items'] as $it) {
+                    $items[] = [
+                        'id'            => $iid++,
+                        'category_id'   => $cid,
+                        'category_slug' => $c['slug'],
+                        'category_name' => $c['name'],
+                        'group_type'    => $c['group_type'],
+                        'name'          => $it['name'],
+                        'description'   => $it['description'],
+                        'price'         => (float)$it['price'],
+                        'serving_size'  => $it['serving_size'],
+                        'image_path'    => $it['image_path'] ?? $c['image_path'],
+                        'is_bestseller' => (int)$it['is_bestseller'],
+                        'is_available'  => 1,
+                    ];
+                }
+                $cid++;
+            }
+            json_response(['success' => true, 'categories' => $categories, 'items' => $items, 'total' => count($items)]);
+        }
+
         $includeUnavailable = (($_GET['include_unavailable'] ?? '0') === '1');
         $group = trim((string)($_GET['group'] ?? ''));
         $categorySlug = trim((string)($_GET['category'] ?? ''));

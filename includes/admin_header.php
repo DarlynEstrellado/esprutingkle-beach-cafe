@@ -1,19 +1,19 @@
 <?php
 /**
- * Dedicated Admin Console Header — Completely distinct from the Customer navbar.
- * Stays fixed and consistent across every Admin section (Bookings, Menu, Photo Albums, Spaces, Customers, Outbox).
+ * Dedicated Admin Console Header — Completely distinct from Customer navbar & Mobile Responsive
  */
 require_once __DIR__ . '/auth.php';
 $user = $user ?? current_user();
 $pageTitle = $pageTitle ?? 'Admin Console';
+$cssVer = @filemtime(__DIR__ . '/../assets/css/style.css') ?: time();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title><?= htmlspecialchars($pageTitle) ?> — <?= htmlspecialchars(APP_NAME) ?></title>
-    <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: time() ?>">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= $cssVer ?>">
     <style>
         .admin-navbar {
             background: #162630;
@@ -110,8 +110,9 @@ $pageTitle = $pageTitle ?? 'Admin Console';
             border-radius: 10px;
             border: 2px solid var(--gold);
         }
-        @media (max-width: 760px) {
-            .admin-role-pill { display: none !important; }
+        @media (max-width: 900px) {
+            .admin-role-pill,
+            .admin-desktop-logout { display: none !important; }
             .album-admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
     </style>
@@ -134,12 +135,21 @@ $pageTitle = $pageTitle ?? 'Admin Console';
                 <button type="button" class="admin-nav-btn" data-admin-tab="zones">Beach Spaces</button>
                 <button type="button" class="admin-nav-btn" data-admin-tab="users">Customers</button>
                 <button type="button" class="admin-nav-btn" data-admin-tab="emails">Gmail Outbox</button>
+
+                <!-- Mobile Menu Drawer Logout -->
+                <div class="mobile-drawer-auth">
+                    <div class="mobile-drawer-user">Admin: <?= htmlspecialchars($user['email'] ?? '') ?></div>
+                    <button type="button" class="btn btn-primary btn-sm btn-block js-admin-logout">Logout</button>
+                </div>
             </nav>
 
             <div class="nav-actions">
                 <span class="admin-role-pill">Admin</span>
-                <button type="button" class="btn btn-primary btn-sm" id="adminLogoutBtn">Logout</button>
-                <button type="button" class="mobile-menu-btn" id="adminMobileMenuBtn" aria-label="Admin Menu">☰</button>
+                <button type="button" class="btn btn-primary btn-sm admin-desktop-logout js-admin-logout" id="adminLogoutBtn">Logout</button>
+                <button type="button" class="mobile-menu-btn" id="adminMobileMenuBtn" aria-label="Open Admin Menu" aria-expanded="false">
+                    <span class="menu-btn-icon">☰</span>
+                    <span class="menu-btn-text">Menu</span>
+                </button>
             </div>
         </div>
     </header>

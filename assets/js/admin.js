@@ -441,7 +441,12 @@
         });
 
         document.getElementById('adminMobileMenuBtn')?.addEventListener('click', () => {
-            document.getElementById('adminNavLinks')?.classList.toggle('open');
+            const btn = document.getElementById('adminMobileMenuBtn');
+            const nav = document.getElementById('adminNavLinks');
+            const isOpen = nav?.classList.toggle('open');
+            btn?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            const icon = btn?.querySelector('.menu-btn-icon');
+            if (icon) icon.textContent = isOpen ? '✕' : '☰';
         });
 
         // Quick action shortcuts
@@ -637,9 +642,11 @@
             showToast('Admin console refreshed');
         });
 
-        document.getElementById('adminLogoutBtn')?.addEventListener('click', async () => {
-            await fetch('api/auth.php?action=logout', { method: 'POST' });
-            window.location.href = 'auth.php';
+        document.querySelectorAll('.js-admin-logout, #adminLogoutBtn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                await fetch('api/auth.php?action=logout', { method: 'POST' });
+                window.location.href = 'auth.php';
+            });
         });
     });
 })();

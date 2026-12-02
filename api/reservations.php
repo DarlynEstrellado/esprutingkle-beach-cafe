@@ -12,7 +12,18 @@ if (isset($input['action'])) {
     $action = $input['action'];
 }
 
-$pdo = Database::getConnection();
+$pdo = null;
+try {
+    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=%s', DB_HOST, DB_PORT, DB_NAME, DB_CHARSET);
+    $pdo = new PDO($dsn, DB_USER, DB_PASS, [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+} catch (Throwable $e) {
+    if (!in_array($action, ['zones', 'availability'], true)) {
+        json_response(['success' => false, 'error' => 'Database not connected yet. Add MySQL on Railway and open /setup.php.'], 500);
+    }
+}
 
 /**
  * Helper: attach pre-ordered items to a list of reservations.
@@ -49,6 +60,15 @@ function attach_reservation_items(PDO $pdo, array $reservations): array {
 
 switch ($action) {
     case 'zones':
+        if (!$pdo) {
+            $seed = require __DIR__ . '/../database/seed_data.php';
+            $zones = [];
+            foreach ($seed['zones'] as $idx => $z) {
+                $z['id'] = $idx + 1;
+                $zones[] = $z;
+            }
+            json_response(['success' => true, 'zones' => $zones, 'time_slots' => get_time_slots()]);
+        }
         $zones = $pdo->query('SELECT * FROM cafe_zones WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
         foreach ($zones as &$z) {
             $z['id'] = (int)$z['id'];
@@ -72,6 +92,19 @@ switch ($action) {
 
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
             json_response(['success' => false, 'error' => 'Invalid date format (YYYY-MM-DD expected).'], 422);
+        }
+
+        if (!$pdo) {
+            $seed = require __DIR__ . '/../database/seed_data.php';
+            $zones = [];
+            foreach ($seed['zones'] as $idx => $z) {
+                $z['id'] = $idx + 1;
+                $z['booked_units'] = 0;
+                $z['remaining_units'] = (int)$z['total_units'];
+                $z['available'] = true;
+                $zones[] = $z;
+            }
+            json_response(['success' => true, 'date' => $date, 'time_slot' => $timeSlot, 'zones' => $zones]);
         }
 
         $zones = $pdo->query('SELECT * FROM cafe_zones WHERE is_active = 1 ORDER BY sort_order ASC')->fetchAll();

@@ -1,19 +1,22 @@
 <?php
 /**
  * Unified Navigation Header — Mobile-First Responsive across ALL Customer & Public pages
+ * Desktop: Single-line brand + nav links + Pre-order + Auth buttons
+ * Mobile (<= 900px): Compact Brand + Bag + Menu Button; drawer holds all links + Sign In / Sign Up / Logout
  */
 require_once __DIR__ . '/auth.php';
 $user = $user ?? current_user();
 $pageTitle = $pageTitle ?? APP_NAME;
 $activeNav = $activeNav ?? 'home';
+$cssVer = @filemtime(__DIR__ . '/../assets/css/style.css') ?: time();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title><?= htmlspecialchars($pageTitle) ?> — <?= htmlspecialchars(APP_NAME) ?></title>
-    <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: time() ?>">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= $cssVer ?>">
 </head>
 <body>
     <header class="navbar">
@@ -35,9 +38,10 @@ $activeNav = $activeNav ?? 'home';
                 <a href="reserve.php" class="<?= $activeNav === 'reserve' ? 'active' : '' ?>">Reserve Now</a>
                 <a href="contact.php" class="<?= $activeNav === 'contact' ? 'active' : '' ?>">Contact</a>
 
-                <!-- Mobile-only account actions inside drawer so top bar never overflows -->
+                <!-- Mobile Menu Bar Account Section (Sign In / Sign Up / My Bookings / Logout) -->
                 <div class="mobile-drawer-auth">
                     <?php if ($user): ?>
+                        <div class="mobile-drawer-user">Signed in as <?= htmlspecialchars($user['full_name']) ?></div>
                         <?php if ($user['role'] === 'admin'): ?>
                             <a href="admin.php" class="btn btn-primary btn-sm btn-block">Admin Console</a>
                         <?php else: ?>
@@ -45,7 +49,8 @@ $activeNav = $activeNav ?? 'home';
                         <?php endif; ?>
                         <button type="button" class="btn btn-outline btn-sm btn-block js-logout-trigger">Logout</button>
                     <?php else: ?>
-                        <a href="auth.php" class="btn btn-primary btn-sm btn-block">Gmail Login / Sign Up</a>
+                        <a href="auth.php?tab=login" class="btn btn-primary btn-sm btn-block">Sign In</a>
+                        <a href="auth.php?tab=register" class="btn btn-lagoon btn-sm btn-block">Sign Up (Verified Gmail)</a>
                     <?php endif; ?>
                 </div>
             </nav>
@@ -69,10 +74,14 @@ $activeNav = $activeNav ?? 'home';
                         <?php endif; ?>
                         <button type="button" class="btn btn-outline btn-sm js-logout-trigger" id="navLogoutBtn">Logout</button>
                     <?php else: ?>
-                        <a href="auth.php" class="btn btn-primary btn-sm">Gmail Login / Sign Up</a>
+                        <a href="auth.php?tab=login" class="btn btn-outline btn-sm">Sign In</a>
+                        <a href="auth.php?tab=register" class="btn btn-primary btn-sm">Sign Up</a>
                     <?php endif; ?>
                 </div>
-                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation">☰</button>
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Menu" aria-expanded="false">
+                    <span class="menu-btn-icon">☰</span>
+                    <span class="menu-btn-text">Menu</span>
+                </button>
             </div>
         </div>
     </header>
@@ -87,10 +96,14 @@ $activeNav = $activeNav ?? 'home';
                 } catch (e) {}
 
                 const mobileBtn = document.getElementById('mobileMenuBtn');
-                if (mobileBtn && !mobileBtn.dataset.bound) {
+                const navLinks = document.getElementById('navLinks');
+                if (mobileBtn && navLinks && !mobileBtn.dataset.bound) {
                     mobileBtn.dataset.bound = '1';
                     mobileBtn.addEventListener('click', () => {
-                        document.getElementById('navLinks')?.classList.toggle('open');
+                        const isOpen = navLinks.classList.toggle('open');
+                        mobileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                        const icon = mobileBtn.querySelector('.menu-btn-icon');
+                        if (icon) icon.textContent = isOpen ? '✕' : '☰';
                     });
                 }
 
