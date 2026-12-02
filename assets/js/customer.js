@@ -110,7 +110,12 @@
                 });
                 const out = await res.json();
                 showToast(out.message || out.error);
-                if (out.success) loadReservations();
+                if (out.success) {
+                    loadReservations();
+                    if (typeof window.refreshNotifications === 'function') {
+                        window.refreshNotifications();
+                    }
+                }
             });
         });
     }

@@ -14,10 +14,10 @@ if (isset($input['action'])) {
 }
 
 try {
-    $pdo = get_db();
+    $pdo = Database::getConnection();
     ensure_notifications_table($pdo);
 } catch (Throwable $e) {
-    json_response(['success' => true, 'unread_count' => 0, 'notifications' => []]);
+    json_response(['success' => false, 'error' => 'Notifications unavailable: ' . $e->getMessage(), 'unread_count' => 0, 'notifications' => []], 500);
 }
 
 $isAdmin = ($user['role'] ?? '') === 'admin';

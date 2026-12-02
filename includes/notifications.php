@@ -5,6 +5,13 @@
  * never break even without re-running setup.php.
  */
 
+function notif_truncate(string $str, int $max): string {
+    if (function_exists('mb_substr')) {
+        return mb_substr($str, 0, $max);
+    }
+    return substr($str, 0, $max);
+}
+
 function ensure_notifications_table(PDO $pdo): void {
     static $checked = false;
     if ($checked) {
@@ -49,8 +56,8 @@ function push_notification(
         $stmt->execute([
             $userId,
             $targetRole === 'admin' ? 'admin' : 'customer',
-            mb_substr($title, 0, 160),
-            mb_substr($message, 0, 360),
+            notif_truncate($title, 160),
+            notif_truncate($message, 360),
             in_array($type, ['booking', 'status', 'cancel', 'system'], true) ? $type : 'booking',
             $refCode,
             $linkUrl,
@@ -85,8 +92,8 @@ function backfill_initial_notifications(PDO $pdo, array $user): void {
             )->fetchAll();
 
             $ins = $pdo->prepare(
-                'INSERT INTO notifications (user_id, target_role, title, message, type, reference_code, link_url, is_read, created_at)
-                 VALUES (NULL, "admin", ?, ?, ?, ?, "admin.php", ?, ?)'
+                "INSERT INTO notifications (user_id, target_role, title, message, type, reference_code, link_url, is_read, created_at)
+                 VALUES (NULL, 'admin', ?, ?, ?, ?, 'admin.php', ?, ?)"
             );
             foreach ($rows as $r) {
                 $isPending = $r['status'] === 'pending';
@@ -102,8 +109,8 @@ function backfill_initial_notifications(PDO $pdo, array $user): void {
                     $r['reference_code']
                 );
                 $ins->execute([
-                    $title,
-                    $msg,
+                    notif_truncate($title, 160),
+                    notif_truncate($msg, 360),
                     $r['status'] === 'cancelled' ? 'cancel' : ($isPending ? 'booking' : 'status'),
                     $r['reference_code'],
                     $isPending ? 0 : 1,
@@ -129,8 +136,8 @@ function backfill_initial_notifications(PDO $pdo, array $user): void {
             $rows = $rStmt->fetchAll();
 
             $ins = $pdo->prepare(
-                'INSERT INTO notifications (user_id, target_role, title, message, type, reference_code, link_url, is_read, created_at)
-                 VALUES (?, "customer", ?, ?, ?, ?, "customer.php", 0, ?)'
+                "INSERT INTO notifications (user_id, target_role, title, message, type, reference_code, link_url, is_read, created_at)
+                 VALUES (?, 'customer', ?, ?, ?, ?, 'customer.php', 0, ?)"
             );
             foreach ($rows as $r) {
                 $statusPretty = ucfirst(str_replace('_', ' ', $r['status']));
@@ -143,8 +150,8 @@ function backfill_initial_notifications(PDO $pdo, array $user): void {
                 );
                 $ins->execute([
                     $uid,
-                    $title,
-                    $msg,
+                    notif_truncate($title, 160),
+                    notif_truncate($msg, 360),
                     $r['status'] === 'cancelled' ? 'cancel' : 'status',
                     $r['reference_code'],
                     $r['created_at'],

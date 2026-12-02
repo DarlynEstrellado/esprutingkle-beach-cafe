@@ -39,9 +39,11 @@
 
         try {
             const res = await fetch('api/notifications.php?action=list', { cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (!data.success) return;
+            const data = await res.json().catch(() => null);
+            if (!res.ok || !data || !data.success) {
+                listEl.innerHTML = `<div class="notif-empty">No notifications available right now.</div>`;
+                return;
+            }
 
             const unread = Number(data.unread_count || 0);
             const items = data.notifications || [];
@@ -151,6 +153,9 @@
         });
 
         loadNotifications();
-        setInterval(loadNotifications, 30000);
+        setInterval(loadNotifications, 15000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) loadNotifications();
+        });
     });
 })();

@@ -161,6 +161,9 @@
                 loadDashboard();
                 loadReservations();
                 loadEmails();
+                if (typeof window.refreshNotifications === 'function') {
+                    window.refreshNotifications();
+                }
             });
         });
 
@@ -1025,6 +1028,9 @@
                 loadDashboard();
                 loadReservations();
                 loadEmails();
+                if (typeof window.refreshNotifications === 'function') {
+                    window.refreshNotifications();
+                }
             }
         });
 

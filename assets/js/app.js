@@ -701,6 +701,9 @@
                 alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 showToast(`Booked! Ref: ${data.reference_code} • Est. Total ${peso(data.total_amount_due)}`);
                 checkLiveAvailability();
+                if (typeof window.refreshNotifications === 'function') {
+                    window.refreshNotifications();
+                }
             }
         } catch (err) {
             alertBox.innerHTML = `<div class="alert alert-error">Network error. Please check your local PHP/MySQL server.</div>`;
