@@ -13,7 +13,7 @@ $pageTitle = $pageTitle ?? 'Admin Console';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?> — <?= htmlspecialchars(APP_NAME) ?></title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: time() ?>">
     <style>
         .admin-navbar {
             background: #162630;
@@ -109,6 +109,10 @@ $pageTitle = $pageTitle ?? 'Admin Console';
             object-fit: cover;
             border-radius: 10px;
             border: 2px solid var(--gold);
+        }
+        @media (max-width: 760px) {
+            .admin-role-pill { display: none !important; }
+            .album-admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
     </style>
 </head>
